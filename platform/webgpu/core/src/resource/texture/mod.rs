@@ -17,6 +17,8 @@ pub type GPUTextureView = ResourceViewRc<GPURawTexture>;
 pub struct GPURawTexture {
   gpu: gpu::Texture,
   counters: Arc<GPUCallCounters>,
+  /// The texture's owner is outside (see [Self::new_external]): never destroyed explicitly.
+  external: bool,
 }
 
 impl GPURawTexture {
@@ -26,6 +28,17 @@ impl GPURawTexture {
     Self {
       gpu: texture,
       counters: device.inner.counters.clone(),
+      external: false,
+    }
+  }
+
+  /// wrap a texture whose lifetime its owner controls, for example a surface texture that is
+  /// presented after the wrapper drops. Unlike [Self::new], dropping the wrapper never destroys
+  /// it explicitly (see [DeferExplicitDestroy]).
+  pub fn new_external(texture: gpu::Texture, device: &GPUDevice) -> Self {
+    Self {
+      external: true,
+      ..Self::new(texture, device)
     }
   }
 
@@ -35,6 +48,11 @@ impl GPURawTexture {
   /// [GPUCallCountReport]. It's mainly used to build the copy parameters.
   pub fn gpu(&self) -> &gpu::Texture {
     &self.gpu
+  }
+
+  /// Created by [Self::new_external].
+  pub fn is_external(&self) -> bool {
+    self.external
   }
 
   pub fn as_image_copy(&self) -> gpu::TexelCopyTextureInfo<'_> {

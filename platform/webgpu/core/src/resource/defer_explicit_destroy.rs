@@ -26,6 +26,9 @@ impl ExplicitGPUResourceDestroy for GPUBuffer {
 
 impl ExplicitGPUResourceDestroy for GPURawTexture {
   fn destroy(&self, counters: &GPUCallCounters) {
+    if self.is_external() {
+      return;
+    }
     counters.device.explicit_destroy.inc();
     self.gpu().destroy()
   }
