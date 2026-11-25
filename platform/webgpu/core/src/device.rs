@@ -131,6 +131,27 @@ impl GPUDevice {
     })
   }
 
+  /// The cached render pipeline of `key` (the hash of [`PipelineHasher::finish_with_label`]),
+  /// a failed build included.
+  pub fn get_cached_render_pipeline(
+    &self,
+    key: u64,
+  ) -> Option<GPUPipelineBuildResult<gpu::RenderPipeline>> {
+    self.inner.render_pipeline_cache.read().get(&key).cloned()
+  }
+
+  /// Cache render pipelines built outside the cache ([`RenderComponent::prebuild_pipeline`]),
+  /// all under one lock. A key already cached keeps its pipeline.
+  pub fn insert_render_pipelines(
+    &self,
+    pipelines: impl IntoIterator<Item = PrebuiltRenderPipeline>,
+  ) {
+    let mut cache = self.inner.render_pipeline_cache.write();
+    for PrebuiltRenderPipeline { key, result } in pipelines {
+      cache.entry(key).or_insert(result);
+    }
+  }
+
   /// The failed result is also cached, so the creator will not be called again for the same
   /// hasher until the cache is cleared.
   pub fn get_or_cache_create_compute_pipeline(

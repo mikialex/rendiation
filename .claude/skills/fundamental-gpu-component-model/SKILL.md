@@ -20,10 +20,10 @@ Key files:
 
 | File | Purpose |
 |------|---------|
-| [platform/graphics/webgpu/src/rendering.rs](platform/graphics/webgpu/src/rendering.rs) | `RenderComponent`, wrappers |
-| [platform/graphics/webgpu/src/pass.rs](platform/graphics/webgpu/src/pass.rs) | `ShaderPassBuilder`, `GPURenderPassCtx`, `GPURenderPass` |
-| [platform/graphics/webgpu/src/device.rs](platform/graphics/webgpu/src/device.rs) | `ShaderHashProvider`, `PipelineHasher`, pipeline cache |
-| [platform/graphics/webgpu-frame/src/pass_base.rs](platform/graphics/webgpu-frame/src/pass_base.rs) | `DefaultPassDispatcher` |
+| [platform/webgpu/core/src/rendering.rs](platform/webgpu/core/src/rendering.rs) | `RenderComponent`, wrappers |
+| [platform/webgpu/core/src/pass.rs](platform/webgpu/core/src/pass.rs) | `ShaderPassBuilder`, `GPURenderPassCtx`, `GPURenderPass` |
+| [platform/webgpu/core/src/device.rs](platform/webgpu/core/src/device.rs) | `ShaderHashProvider`, `PipelineHasher`, pipeline cache |
+| [platform/webgpu/frame/src/pass_base.rs](platform/webgpu/frame/src/pass_base.rs) | `DefaultPassDispatcher` |
 | [shader/api/src/graphics/mod.rs](shader/api/src/graphics/mod.rs) | `GraphicsShaderProvider` |
 
 
@@ -40,7 +40,7 @@ and the blanket impl provides `RenderComponent` automatically.
 
 ## ShaderHashProvider — pipeline caching key
 
-**File**: [platform/graphics/webgpu/src/device.rs](platform/graphics/webgpu/src/device.rs)
+**File**: [platform/webgpu/core/src/device.rs](platform/webgpu/core/src/device.rs)
 
 ```rust
 pub trait ShaderHashProvider {
@@ -111,7 +111,7 @@ impl ShaderHashProvider for MyComponent {
 
 ## ShaderPassBuilder — resource binding setup
 
-**File**: [platform/graphics/webgpu/src/pass.rs](platform/graphics/webgpu/src/pass.rs)
+**File**: [platform/webgpu/core/src/pass.rs](platform/webgpu/core/src/pass.rs)
 
 ```rust
 pub trait ShaderPassBuilder {
@@ -143,7 +143,7 @@ pub struct GPURenderPassCtx {
 
 `GPUDevice`, `GPUQueue`, `GPUCommandEncoder`, `GPURenderPass` and `GPUComputePass` do not Deref to the
 wgpu types. They expose the wgpu api by wrapper methods with the same names, and every call is
-counted (see `GPUCallCountReport` / `GPUCommandCallCounts` in `platform/graphics/webgpu/src/call_count.rs`).
+counted (see `GPUCallCountReport` / `GPUCommandCallCounts` in `platform/webgpu/core/src/call_count.rs`).
 The `raw_device()` / `raw_queue()` / `raw_encoder()` / `raw_pass()` accessors bypass the counting, only use
 them for third party interop (for example the egui renderer); add a wrapper method for any common usage.
 
@@ -225,6 +225,10 @@ happens, the framework executes this sequence:
   - On cache hit: returns the cached pipeline
   - On build failure: the error is logged once, the failed result is cached, and the draw is
     skipped. Use `get_or_create_pipeline` or `preflight_pso` to get the `GPUPipelineBuildError`
+  - Building ahead of the first render, many at once: `prebuild_pipeline(gpu)` takes the cached
+    pipeline or builds it without touching the cache (no device lock held during the build, so
+    it can run on several threads); `gpu.device.insert_render_pipelines(..)` then caches the
+    results under one lock
 - **Reset state** — clears `ctx.binding` and resets vertex binding index
 - **Set pipeline** — binds the compiled `GPURenderPipeline` on the wgpu render pass; for
   `RenderMethod::MeshPipelineDraw`, also calls `draw.bind_shader(ctx)`
@@ -296,7 +300,7 @@ via `as_slice()`.
 
 ## DefaultPassDispatcher — per-pass base component
 
-**File**: [platform/graphics/webgpu-frame/src/pass_base.rs](platform/graphics/webgpu-frame/src/pass_base.rs)
+**File**: [platform/webgpu/frame/src/pass_base.rs](platform/webgpu/frame/src/pass_base.rs)
 **Constructor**: `default_dispatcher(pass: &FrameRenderPass, reversed_depth: bool) -> DefaultPassDispatcher`
 
 Every render pass typically includes this as its first component. It:

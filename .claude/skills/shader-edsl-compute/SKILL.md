@@ -169,7 +169,7 @@ This method panics if the build failed, it's for the shader fully defined by the
 
 | Example | File |
 |---------|------|
-| Compute 101 (prefix sum) | [platform/graphics/webgpu/examples/compute101.rs](platform/graphics/webgpu/examples/compute101.rs) |
+| Compute 101 (prefix sum) | [platform/webgpu/core/examples/compute101.rs](platform/webgpu/core/examples/compute101.rs) |
 | Ray tracing | [shader/ray-tracing/src/test.rs](shader/ray-tracing/src/test.rs) |
 | Sampling library (`#[shader_fn]`) | [shader/library/src/sampling.rs](shader/library/src/sampling.rs) |
 | Normal mapping | [shader/library/src/normal_mapping.rs](shader/library/src/normal_mapping.rs) |

@@ -30,6 +30,20 @@ pub trait RenderComponent: ShaderHashProvider + GraphicsShaderProvider + ShaderP
     self.get_or_create_pipeline(gpu, None).map(|_| ())
   }
 
+  /// The pipeline [`Self::preflight_pso`] creates, taken from the device's cache or built
+  /// without touching the cache: the build holds no lock of the device, so many components can
+  /// prebuild in parallel, then cache their pipelines at once with
+  /// [`GPUDevice::insert_render_pipelines`]. A failed build is logged as in
+  /// [`Self::get_or_create_pipeline`].
+  fn prebuild_pipeline(&self, gpu: &GPU) -> PrebuiltRenderPipeline {
+    let (key, label) = render_pipeline_hasher(self, None).finish_with_label();
+    let result = match gpu.device.get_cached_render_pipeline(key) {
+      Some(cached) => cached,
+      None => build_render_pipeline(self, gpu, None, &label),
+    };
+    PrebuiltRenderPipeline { key, result }
+  }
+
   /// Calling this method to do the real drawcall on given pass. if the implementation is efficient enough to specify a draw logic.
   ///
   /// If the pipeline build failed, the error is logged once and the draw is skipped. Use
@@ -78,31 +92,59 @@ pub trait RenderComponent: ShaderHashProvider + GraphicsShaderProvider + ShaderP
     gpu: &GPU,
     mesh: Option<&dyn MeshComponent>,
   ) -> Result<GPURenderPipeline, GPUPipelineBuildError> {
-    let mut hasher = PipelineHasher::default();
-    self.hash_pipeline_with_type_info(&mut hasher);
-    if let Some(mesh) = mesh {
-      mesh.hash_pipeline_with_type_info(&mut hasher);
-    }
-    let mesh_shading = mesh.map(|mesh| mesh.as_shading_logic());
-
+    let hasher = render_pipeline_hasher(self, mesh);
     gpu
       .device
-      .get_or_cache_create_render_pipeline(hasher, |device, label| {
-        let result = self
-          .build_self(
-            &|stage| Box::new(ShaderAPINagaImpl::new(stage)),
-            mesh_shading,
-            gpu.info.clone(),
-            device.inner.default_shader_checks,
-          )
-          .map_err(GPUPipelineBuildError::ShaderBuildMultiple)
-          .and_then(|builder| device.build_pipeline_by_shader_api(builder, label));
-        if let Err(err) = &result {
-          log::error!("render pipeline <{label}> build failed: {err}");
-        }
-        result
+      .get_or_cache_create_render_pipeline(hasher, |_, label| {
+        build_render_pipeline(self, gpu, mesh, label)
       })
   }
+}
+
+/// A render pipeline built outside the device's cache ([`RenderComponent::prebuild_pipeline`]),
+/// to cache with [`GPUDevice::insert_render_pipelines`].
+pub struct PrebuiltRenderPipeline {
+  /// The pipeline hash the cache looks it up by.
+  pub key: u64,
+  pub result: GPUPipelineBuildResult<gpu::RenderPipeline>,
+}
+
+/// The pipeline hash of `component` (and of `mesh`, for a mesh pipeline draw).
+fn render_pipeline_hasher(
+  component: &(impl RenderComponent + ?Sized),
+  mesh: Option<&dyn MeshComponent>,
+) -> PipelineHasher {
+  let mut hasher = PipelineHasher::default();
+  component.hash_pipeline_with_type_info(&mut hasher);
+  if let Some(mesh) = mesh {
+    mesh.hash_pipeline_with_type_info(&mut hasher);
+  }
+  hasher
+}
+
+/// Build the pipeline of `component` (and `mesh`), uncached; a failed build is logged.
+fn build_render_pipeline(
+  component: &(impl RenderComponent + ?Sized),
+  gpu: &GPU,
+  mesh: Option<&dyn MeshComponent>,
+  label: &str,
+) -> GPUPipelineBuildResult<gpu::RenderPipeline> {
+  let device = &gpu.device;
+  let mesh_shading = mesh.map(|mesh| mesh.as_shading_logic());
+
+  let result = component
+    .build_self(
+      &|stage| Box::new(ShaderAPINagaImpl::new(stage)),
+      mesh_shading,
+      gpu.info.clone(),
+      device.inner.default_shader_checks,
+    )
+    .map_err(GPUPipelineBuildError::ShaderBuildMultiple)
+    .and_then(|builder| device.build_pipeline_by_shader_api(builder, label));
+  if let Err(err) = &result {
+    log::error!("render pipeline <{label}> build failed: {err}");
+  }
+  result
 }
 
 impl<T> RenderComponent for T where

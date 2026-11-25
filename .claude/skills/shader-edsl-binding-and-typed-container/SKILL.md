@@ -17,14 +17,14 @@ Key files:
 
 | File | Purpose |
 |------|---------|
-| [platform/graphics/webgpu/src/resource/buffer/uniform.rs](platform/graphics/webgpu/src/resource/buffer/uniform.rs) | `UniformBufferDataView<T>`, `UniformBufferCachedDataView<T>` |
-| [platform/graphics/webgpu/src/resource/buffer/storage.rs](platform/graphics/webgpu/src/resource/buffer/storage.rs) | `StorageBufferReadonlyDataView<T>`, `StorageBufferDataView<T>` |
-| [platform/graphics/webgpu/src/resource/texture/mod.rs](platform/graphics/webgpu/src/resource/texture/mod.rs) | `GPUTypedTexture<D,F>`, `GPUTypedTextureView<D,F>` |
-| [platform/graphics/webgpu/src/resource/texture/storage.rs](platform/graphics/webgpu/src/resource/texture/storage.rs) | `StorageTextureView<A,D,F>` |
-| [platform/graphics/webgpu/src/resource/sampler.rs](platform/graphics/webgpu/src/resource/sampler.rs) | `GPUSamplerView`, `GPUComparisonSamplerView` |
-| [platform/graphics/webgpu/src/pipeline/container.rs](platform/graphics/webgpu/src/pipeline/container.rs) | `ShaderBindingProvider` impls connecting containers to shader IR |
-| [platform/graphics/webgpu/src/binding/dynamic_offset.rs](platform/graphics/webgpu/src/binding/dynamic_offset.rs) | `DynamicOffsetBinding<T>`, `UniformBufferDynamicOffsetArray<T>` |
-| [platform/graphics/webgpu/src/binding/declare.rs](platform/graphics/webgpu/src/binding/declare.rs) | `BindingDeclare`, `Binder`, `BindKind`: declare bindings once for both sides |
+| [platform/webgpu/core/src/resource/buffer/uniform.rs](platform/webgpu/core/src/resource/buffer/uniform.rs) | `UniformBufferDataView<T>`, `UniformBufferCachedDataView<T>` |
+| [platform/webgpu/core/src/resource/buffer/storage.rs](platform/webgpu/core/src/resource/buffer/storage.rs) | `StorageBufferReadonlyDataView<T>`, `StorageBufferDataView<T>` |
+| [platform/webgpu/core/src/resource/texture/mod.rs](platform/webgpu/core/src/resource/texture/mod.rs) | `GPUTypedTexture<D,F>`, `GPUTypedTextureView<D,F>` |
+| [platform/webgpu/core/src/resource/texture/storage.rs](platform/webgpu/core/src/resource/texture/storage.rs) | `StorageTextureView<A,D,F>` |
+| [platform/webgpu/core/src/resource/sampler.rs](platform/webgpu/core/src/resource/sampler.rs) | `GPUSamplerView`, `GPUComparisonSamplerView` |
+| [platform/webgpu/core/src/pipeline/container.rs](platform/webgpu/core/src/pipeline/container.rs) | `ShaderBindingProvider` impls connecting containers to shader IR |
+| [platform/webgpu/core/src/binding/dynamic_offset.rs](platform/webgpu/core/src/binding/dynamic_offset.rs) | `DynamicOffsetBinding<T>`, `UniformBufferDynamicOffsetArray<T>` |
+| [platform/webgpu/core/src/binding/declare.rs](platform/webgpu/core/src/binding/declare.rs) | `BindingDeclare`, `Binder`, `BindKind`: declare bindings once for both sides |
 
 
 ## Typed resource containers
