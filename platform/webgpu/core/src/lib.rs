@@ -4,6 +4,7 @@ mod atomic_image_downgrade;
 mod binding;
 mod call_count;
 mod device;
+mod driver_pipeline_cache;
 mod encoder;
 mod indirect;
 mod instance_poller;

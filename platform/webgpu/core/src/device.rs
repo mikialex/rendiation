@@ -37,6 +37,7 @@ impl GPUDevice {
       bindgroup_layout_cache: Default::default(),
       render_pipeline_cache: Default::default(),
       compute_pipeline_cache: Default::default(),
+      driver_pipeline_cache: Default::default(),
       placeholder_bg,
       enable_binding_ty_check: AtomicBool::new(cfg!(debug_assertions)),
       default_shader_checks,
@@ -260,6 +261,8 @@ pub(crate) struct GPUDeviceImpl {
   bindgroup_layout_cache: BindGroupLayoutCache,
   render_pipeline_cache: PipelineCache<gpu::RenderPipeline>,
   compute_pipeline_cache: PipelineCache<gpu::ComputePipeline>,
+  /// see [`GPUDevice::install_driver_pipeline_cache`]
+  pub(crate) driver_pipeline_cache: std::sync::OnceLock<gpu::PipelineCache>,
   pub(crate) deferred_explicit_destroy: DeferExplicitDestroy,
   pub(crate) counters: Arc<GPUCallCounters>,
   pub(crate) placeholder_bg: gpu::BindGroup,
@@ -365,17 +368,27 @@ impl GPUDevice {
     self.inner.device.create_pipeline_layout(desc)
   }
 
+  /// Through the installed driver pipeline cache ([`Self::install_driver_pipeline_cache`])
+  /// unless `desc` names a cache of its own; the same for the mesh and compute pipelines.
   pub fn create_render_pipeline(
     &self,
     desc: &gpu::RenderPipelineDescriptor,
   ) -> gpu::RenderPipeline {
     self.inner.counters.device.create_render_pipeline.inc();
-    self.inner.device.create_render_pipeline(desc)
+    let desc = gpu::RenderPipelineDescriptor {
+      cache: desc.cache.or(self.driver_pipeline_cache()),
+      ..desc.clone()
+    };
+    self.inner.device.create_render_pipeline(&desc)
   }
 
   pub fn create_mesh_pipeline(&self, desc: &gpu::MeshPipelineDescriptor) -> gpu::RenderPipeline {
     self.inner.counters.device.create_mesh_pipeline.inc();
-    self.inner.device.create_mesh_pipeline(desc)
+    let desc = gpu::MeshPipelineDescriptor {
+      cache: desc.cache.or(self.driver_pipeline_cache()),
+      ..desc.clone()
+    };
+    self.inner.device.create_mesh_pipeline(&desc)
   }
 
   pub fn create_compute_pipeline(
@@ -383,7 +396,11 @@ impl GPUDevice {
     desc: &gpu::ComputePipelineDescriptor,
   ) -> gpu::ComputePipeline {
     self.inner.counters.device.create_compute_pipeline.inc();
-    self.inner.device.create_compute_pipeline(desc)
+    let desc = gpu::ComputePipelineDescriptor {
+      cache: desc.cache.or(self.driver_pipeline_cache()),
+      ..desc.clone()
+    };
+    self.inner.device.create_compute_pipeline(&desc)
   }
 
   /// # Safety

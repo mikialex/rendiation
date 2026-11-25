@@ -1,0 +1,13 @@
+[package]
+authors = ["MikiAlex <miikiialexx@gmail.com>"]
+edition = "2024"
+name = "rendiation-webgpu-pipeline-disk-cache"
+version = "0.1.0"
+
+[dependencies]
+rendiation-webgpu = { workspace = true }
+log = { workspace = true }
+twox-hash = { workspace = true }
+
+[lints]
+workspace = true
