@@ -26,6 +26,8 @@ mod egui_view;
 pub use egui_view::*;
 mod mesh_tools;
 pub use mesh_tools::*;
+mod notebook_preview;
+pub use notebook_preview::*;
 mod test_content;
 use serde::*;
 pub use test_content::*;

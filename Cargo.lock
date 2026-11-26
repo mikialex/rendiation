@@ -2908,6 +2908,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0676bb32a98c1a483ce53e500a81ad9c3d5b3f7c920c28c24e9cb0980d0b5bc8"
 
 [[package]]
+name = "notebook-model"
+version = "0.1.0"
+
+[[package]]
 name = "nu-ansi-term"
 version = "0.50.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -5192,6 +5196,7 @@ dependencies = [
  "image",
  "log",
  "mimalloc",
+ "notebook-model",
  "parking_lot",
  "pin-project",
  "png",

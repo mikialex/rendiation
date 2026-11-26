@@ -38,6 +38,8 @@ rendiation-scene-rendering-gpu-base = { workspace = true }
 rendiation-infinity-primitive = { workspace = true }
 rendiation-animation = { workspace = true }
 rendiation-algebra = { workspace = true }
+# the notebook preview feature: worknotes' parametric notebook meshes, from the local tree
+notebook-model = { path = "../../../worknotes/ink/app/paperwork/notebook/model" }
 rendiation-controller = { workspace = true }
 rendiation-geometry = { workspace = true }
 rendiation-parametric-rendering = { workspace = true }
