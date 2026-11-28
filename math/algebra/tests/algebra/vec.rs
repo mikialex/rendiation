@@ -60,6 +60,7 @@ fn inner_product() {
     assert_near(a.distance_to(b), ga.distance(gb));
     assert_near(a.distance2_to(b), ga.distance_squared(gb));
     assert_near(a.normalize(), ga.normalize());
+    assert_near(a.normalize_with_epsilon(0.), a.normalize());
     assert_near(a.cross(b), ga.cross(gb));
     assert_near(a.reverse(), -ga);
 
@@ -294,4 +295,15 @@ fn f32_vec() {
   for (x, y) in n.iter().zip(gn) {
     assert!((x - y).abs() < 1e-6);
   }
+}
+
+#[test]
+fn normalize_with_epsilon() {
+  let tiny = Vec3::new(1e-10_f64, 0., 0.);
+  assert_eq!(tiny.normalize_with_epsilon(1e-9), tiny);
+  assert_eq!(tiny.normalize_with_epsilon(0.), Vec3::new(1., 0., 0.));
+  assert_eq!(
+    Vec3::<f64>::zero().normalize_with_epsilon(1e-9),
+    Vec3::zero()
+  );
 }

@@ -257,6 +257,19 @@ fn mat4() {
 }
 
 #[test]
+fn transform_inverse_with_epsilon() {
+  let big = Mat4::<f64>::scale(Vec3::splat(2.));
+  assert_eq!(
+    big.transform_inverse_with_epsilon(1e-9),
+    big.transform_inverse()
+  );
+
+  let tiny = Mat4::<f64>::scale(Vec3::splat(1e-5)); // 3x3 determinant 1e-15
+  assert!(tiny.transform_inverse().is_some());
+  assert_eq!(tiny.transform_inverse_with_epsilon(1e-12), None);
+}
+
+#[test]
 fn decompose() {
   for_each_seed(|r| {
     let m = r.trs();

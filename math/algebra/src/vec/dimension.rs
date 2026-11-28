@@ -117,6 +117,18 @@ pub trait InnerProductSpace<T: Scalar>: VectorSpace<T> {
     *self
   }
 
+  /// Like [`InnerProductSpace::normalize`], but a vector whose length is not greater than
+  /// `epsilon` counts as zero and is returned as is.
+  #[inline]
+  #[must_use]
+  fn normalize_with_epsilon(&self, epsilon: T) -> Self {
+    let length = self.length();
+    if length > epsilon {
+      return *self * (T::one() / length);
+    }
+    *self
+  }
+
   /// Normalize self in place and return the length before normalization. The zero length vector
   /// is kept as is and zero is returned.
   #[inline]

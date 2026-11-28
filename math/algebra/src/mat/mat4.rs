@@ -393,10 +393,16 @@ where
 
   /// The cheaper inverse that assumes self is affine (the last row is `0, 0, 0, 1`).
   pub fn transform_inverse(&self) -> Option<Self> {
+    self.transform_inverse_with_epsilon(T::zero())
+  }
+
+  /// Like [`Mat4::transform_inverse`], but the matrix whose 3x3 determinant is not greater than
+  /// `epsilon` in absolute value counts as singular and `None` is returned.
+  pub fn transform_inverse_with_epsilon(&self, epsilon: T) -> Option<Self> {
     let m = self;
     let det = (m.a1 * m.b2 - m.a2 * m.b1) * (m.c3) - (m.a1 * m.b3 - m.a3 * m.b1) * (m.c2)
       + (m.a2 * m.b3 - m.a3 * m.b2) * (m.c1);
-    if det == T::zero() {
+    if det.abs() <= epsilon {
       return None;
     }
 
