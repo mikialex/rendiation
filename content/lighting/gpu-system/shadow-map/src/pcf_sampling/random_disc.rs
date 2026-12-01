@@ -1,6 +1,6 @@
 use core::f32;
 
-use rendiation_shader_library::sampling::random_fn;
+use rendiation_shader_library::sampling::random;
 
 use super::*;
 
@@ -32,14 +32,13 @@ pub fn sample_shadow_pcf_random_disc(
   let shadow_depth = shadow_position.z();
 
   // static depth biasing to make up for incorrect fractional sampling on the shadow map grid
-  let fractional_sampling_error =
-    fractional_sampling_error_fn(info_node, receiver_plane_depth_bias);
+  let fractional_sampling_error = fractional_sampling_error(info_node, receiver_plane_depth_bias);
   let shadow_depth =
-    apply_fractional_sampling_error_fn(shadow_depth, fractional_sampling_error, reversed_depth);
+    apply_fractional_sampling_error(shadow_depth, fractional_sampling_error, reversed_depth);
 
   // get a value to randomly rotate the kernel by, the rotation is stable
   // across frames only if the caller provides a seed that is stable across frames
-  let theta = random_fn(random_seed) * val(f32::consts::TAU);
+  let theta = random(random_seed) * val(f32::consts::TAU);
   let cos_theta = theta.cos();
   let sin_theta = theta.sin();
 
@@ -68,7 +67,7 @@ pub fn sample_shadow_pcf_random_disc(
     let sample = map
       .build_compare_sample_call(
         d_sampler,
-        map_uv_to_atlas_uv_fn(sample_pos, info_node, map_size),
+        map_uv_to_atlas_uv(sample_pos, info_node, map_size),
         sample_depth,
       )
       .with_array_index(layer)

@@ -1,4 +1,4 @@
-use rendiation_shader_library::sampling::{hammersley_2d_fn, sample_hemisphere_cos_fn, tbn_fn};
+use rendiation_shader_library::sampling::{hammersley_2d, sample_hemisphere_cos, tbn};
 use rendiation_texture_core::{Size, TextureSampler};
 use rendiation_texture_gpu_base::SamplerConvertExt;
 
@@ -255,7 +255,7 @@ pub fn prefilter_specular(
   roughness.equals(0.).select_branched(
     || env.sample_zero_level(sampler, normal).xyz(),
     || {
-      let tbn = tbn_fn(normal);
+      let tbn = tbn(normal);
       let alpha = roughness * roughness;
 
       // solid angle covered by one source pixel
@@ -265,7 +265,7 @@ pub fn prefilter_specular(
       let result = sampler_count
         .into_shader_iter()
         .map(|index| {
-          let random = hammersley_2d_fn(index, sampler_count);
+          let random = hammersley_2d(index, sampler_count);
           let half = tbn * hemisphere_importance_sample_dggx(random, alpha);
           let n_dot_h = normal.dot(half);
           let light = (val(2.) * n_dot_h * half - normal).normalize();
@@ -347,12 +347,12 @@ pub fn prefilter_diffuse(
   normal: Node<Vec3<f32>>,
   sampler_count: Node<u32>,
 ) -> Node<Vec3<f32>> {
-  let tbn = tbn_fn(normal);
+  let tbn = tbn(normal);
   sampler_count
     .into_shader_iter()
     .map(|index| {
-      let random = hammersley_2d_fn(index, sampler_count);
-      let light = tbn * sample_hemisphere_cos_fn(random);
+      let random = hammersley_2d(index, sampler_count);
+      let light = tbn * sample_hemisphere_cos(random);
       let n_dot_l = normal.dot(light).max(0.);
       n_dot_l.greater_than(0.).select(
         env.sample_zero_level(sampler, light).xyz(),

@@ -137,20 +137,20 @@ pub fn build_bezier_bernstein_pipeline(
               .case(1, || {
                 let p0 = cp_data.index(base).load();
                 let p1 = cp_data.index(base + val(1u32)).load();
-                row_result.store(de_casteljau_curve_deg1_fn(p0, p1, u));
+                row_result.store(de_casteljau_curve_deg1(p0, p1, u));
               })
               .case(2, || {
                 let p0 = cp_data.index(base).load();
                 let p1 = cp_data.index(base + val(1u32)).load();
                 let p2 = cp_data.index(base + val(2u32)).load();
-                row_result.store(de_casteljau_curve_deg2_fn(p0, p1, p2, u));
+                row_result.store(de_casteljau_curve_deg2(p0, p1, p2, u));
               })
               .case(3, || {
                 let p0 = cp_data.index(base).load();
                 let p1 = cp_data.index(base + val(1u32)).load();
                 let p2 = cp_data.index(base + val(2u32)).load();
                 let p3 = cp_data.index(base + val(3u32)).load();
-                row_result.store(de_casteljau_curve_deg3_fn(p0, p1, p2, p3, u));
+                row_result.store(de_casteljau_curve_deg3(p0, p1, p2, p3, u));
               })
               .end_with_default(|| {});
 
@@ -163,20 +163,20 @@ pub fn build_bezier_bernstein_pipeline(
             .case(1, || {
               let q0 = intermediates.index(val(0u32)).load();
               let q1 = intermediates.index(val(1u32)).load();
-              sw.store(de_casteljau_curve_deg1_fn(q0, q1, v));
+              sw.store(de_casteljau_curve_deg1(q0, q1, v));
             })
             .case(2, || {
               let q0 = intermediates.index(val(0u32)).load();
               let q1 = intermediates.index(val(1u32)).load();
               let q2 = intermediates.index(val(2u32)).load();
-              sw.store(de_casteljau_curve_deg2_fn(q0, q1, q2, v));
+              sw.store(de_casteljau_curve_deg2(q0, q1, q2, v));
             })
             .case(3, || {
               let q0 = intermediates.index(val(0u32)).load();
               let q1 = intermediates.index(val(1u32)).load();
               let q2 = intermediates.index(val(2u32)).load();
               let q3 = intermediates.index(val(3u32)).load();
-              sw.store(de_casteljau_curve_deg3_fn(q0, q1, q2, q3, v));
+              sw.store(de_casteljau_curve_deg3(q0, q1, q2, q3, v));
             })
             .end_with_default(|| {});
 

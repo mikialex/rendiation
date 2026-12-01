@@ -1,4 +1,4 @@
-use rendiation_shader_library::octahedral::decode_octahedral_normal_fn;
+use rendiation_shader_library::octahedral::decode_octahedral_normal;
 
 use crate::*;
 
@@ -97,7 +97,7 @@ impl IndirectAttributeMeshDispatcherBaseInvocation {
       || val(Vec3::zero()),
       || {
         if self.enable_normal_quantization {
-          decode_octahedral_normal_fn(self.vertices.index(normal_offset + vertex_id).load())
+          decode_octahedral_normal(self.vertices.index(normal_offset + vertex_id).load())
         } else {
           let layout = StructLayoutTarget::Packed;
           unsafe {

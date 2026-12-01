@@ -25,7 +25,7 @@ pub fn vsm_linstep(a: Node<f32>, b: Node<f32>, v: Node<f32>) -> Node<f32> {
 /// rescaling the remaining range
 #[shader_fn]
 pub fn vsm_reduce_light_bleeding(p_max: Node<f32>, amount: Node<f32>) -> Node<f32> {
-  vsm_linstep_fn(amount, val(1.), p_max)
+  vsm_linstep(amount, val(1.), p_max)
 }
 
 /// the one-tailed Chebyshev upper bound of the shadowing probability,
@@ -42,7 +42,7 @@ pub fn vsm_chebyshev_upper_bound(
   let variance = (moments.y() - moments.x() * moments.x()).max(min_variance);
   let d = mean - moments.x();
   let p_max = variance / (variance + d * d);
-  let p_max = vsm_reduce_light_bleeding_fn(p_max, light_bleeding_reduction);
+  let p_max = vsm_reduce_light_bleeding(p_max, light_bleeding_reduction);
   mean.less_equal_than(moments.x()).select(val(1.), p_max)
 }
 
@@ -93,7 +93,7 @@ impl AbstractShadowComputerInvocation for VSMComputerInvocation {
     _cascade_scale: Node<f32>,
     proj_linear_depth_recover_helper: ShaderReadonlyPtrOf<ProjLinearDepthRecoverHelper>,
   ) -> Node<f32> {
-    sample_shadow_map_vsm_fn(
+    sample_shadow_map_vsm(
       self.vsm_map_atlas,
       self.sampler,
       shadow_position,
@@ -123,8 +123,8 @@ pub fn sample_shadow_map_vsm(
   light_bleeding_reduction: Node<f32>,
 ) -> Node<f32> {
   let map_size = map.texture_dimension_2d(None).into_f32();
-  let uv = map_uv_to_atlas_uv_fn(shadow_position.xy(), info, map_size);
-  let depth = recover_linear_depth_fn(
+  let uv = map_uv_to_atlas_uv(shadow_position.xy(), info, map_size);
+  let depth = recover_linear_depth(
     shadow_position.z(),
     proj_linear_depth_recover_helper,
     reversed_depth,
@@ -136,7 +136,7 @@ pub fn sample_shadow_map_vsm(
     .sample()
     .xy();
 
-  vsm_chebyshev_upper_bound_fn(
+  vsm_chebyshev_upper_bound(
     moments,
     depth,
     vsm_bias * val(0.01),

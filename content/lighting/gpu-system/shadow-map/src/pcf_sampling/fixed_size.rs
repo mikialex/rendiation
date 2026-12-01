@@ -63,10 +63,9 @@ pub fn sample_shadow_pcf_fixed_size(
   let light_depth = shadow_position.z();
 
   // static depth biasing to make up for incorrect fractional sampling on the shadow map grid
-  let fractional_sampling_error =
-    fractional_sampling_error_fn(info_node, receiver_plane_depth_bias);
+  let fractional_sampling_error = fractional_sampling_error(info_node, receiver_plane_depth_bias);
   let light_depth =
-    apply_fractional_sampling_error_fn(light_depth, fractional_sampling_error, reversed_depth);
+    apply_fractional_sampling_error(light_depth, fractional_sampling_error, reversed_depth);
 
   let tc = shadow_position.xy();
 
@@ -189,7 +188,7 @@ fn fixed_size_pcf_kernel<const N: usize>(
         let gathered = map
           .build_compare_sample_call(
             d_sampler,
-            map_uv_to_atlas_uv_fn(tc, info_node, map_size),
+            map_uv_to_atlas_uv(tc, info_node, map_size),
             sample_depth,
           )
           .with_offset((col, row).into())

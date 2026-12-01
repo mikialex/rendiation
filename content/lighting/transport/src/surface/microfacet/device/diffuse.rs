@@ -37,11 +37,11 @@ impl ShaderLightTransportSurface for ShaderLambertian {
     sampler: &dyn DeviceSampler,
   ) -> Node<Vec3<f32>> {
     // // Simple cosine-sampling using Malley's method
-    let sample = concentric_sample_disk_device_fn(sampler.next_2d());
+    let sample = concentric_sample_disk_device(sampler.next_2d());
     let x = sample.x();
     let y = sample.y();
     let z = (val(1.0) - x * x - y * y).max(0.).sqrt();
-    tbn_fn(normal) * (x, y, z).into()
+    tbn(normal) * (x, y, z).into()
   }
 
   fn pdf(

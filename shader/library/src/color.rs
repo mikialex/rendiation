@@ -3,9 +3,9 @@ use crate::*;
 #[shader_fn]
 pub fn shader_srgb_to_linear_convert(srgb: Node<Vec3<f32>>) -> Node<Vec3<f32>> {
   (
-    shader_srgb_to_linear_convert_per_channel_fn(srgb.x()),
-    shader_srgb_to_linear_convert_per_channel_fn(srgb.y()),
-    shader_srgb_to_linear_convert_per_channel_fn(srgb.z()),
+    shader_srgb_to_linear_convert_per_channel(srgb.x()),
+    shader_srgb_to_linear_convert_per_channel(srgb.y()),
+    shader_srgb_to_linear_convert_per_channel(srgb.z()),
   )
     .into()
 }

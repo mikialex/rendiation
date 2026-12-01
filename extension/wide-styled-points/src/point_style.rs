@@ -99,15 +99,15 @@ fn v2_node(x: f32, y: f32) -> Node<Vec2<f32>> {
 }
 
 fn start_style(p: Node<Vec2<f32>>) -> Node<f32> {
-  let d1 = sd_segment_fn(p, v2_node(-0.5, 0.3), v2_node(0.5, -0.3));
-  let d2 = sd_segment_fn(p, v2_node(-0.5, -0.3), v2_node(0.5, 0.3));
-  let d3 = sd_segment_fn(p, v2_node(0.0, -0.6), v2_node(0.0, 0.6));
+  let d1 = sd_segment(p, v2_node(-0.5, 0.3), v2_node(0.5, -0.3));
+  let d2 = sd_segment(p, v2_node(-0.5, -0.3), v2_node(0.5, 0.3));
+  let d3 = sd_segment(p, v2_node(0.0, -0.6), v2_node(0.0, 0.6));
   d1.min(d2).min(d3)
 }
 
 fn cross_style(p: Node<Vec2<f32>>) -> Node<f32> {
-  let d1 = sd_segment_fn(p, v2_node(-0.7, 0.7), v2_node(0.7, -0.7));
-  let d2 = sd_segment_fn(p, v2_node(-0.7, -0.7), v2_node(0.7, 0.7));
+  let d1 = sd_segment(p, v2_node(-0.7, 0.7), v2_node(0.7, -0.7));
+  let d2 = sd_segment(p, v2_node(-0.7, -0.7), v2_node(0.7, 0.7));
   d1.min(d2)
 }
 
@@ -122,8 +122,8 @@ fn point_circle_style(p: Node<Vec2<f32>>) -> Node<f32> {
 }
 
 fn plus_circle_style(p: Node<Vec2<f32>>) -> Node<f32> {
-  let d1 = sd_segment_fn(p, v2_node(0.0, -0.3), v2_node(0.0, 0.3));
-  let d2 = sd_segment_fn(p, v2_node(-0.3, 0.0), v2_node(0.3, 0.0));
+  let d1 = sd_segment(p, v2_node(0.0, -0.3), v2_node(0.0, 0.3));
+  let d2 = sd_segment(p, v2_node(-0.3, 0.0), v2_node(0.3, 0.0));
   let plus = d1.min(d2);
 
   let circle = circle_style(p, val(0.85));
@@ -131,9 +131,9 @@ fn plus_circle_style(p: Node<Vec2<f32>>) -> Node<f32> {
 }
 
 fn start_circle_style(p: Node<Vec2<f32>>) -> Node<f32> {
-  let d1 = sd_segment_fn(p, v2_node(-0.25, 0.15), v2_node(0.25, -0.15));
-  let d2 = sd_segment_fn(p, v2_node(-0.25, -0.15), v2_node(0.25, 0.15));
-  let d3 = sd_segment_fn(p, v2_node(0.0, -0.3), v2_node(0.0, 0.3));
+  let d1 = sd_segment(p, v2_node(-0.25, 0.15), v2_node(0.25, -0.15));
+  let d2 = sd_segment(p, v2_node(-0.25, -0.15), v2_node(0.25, 0.15));
+  let d3 = sd_segment(p, v2_node(0.0, -0.3), v2_node(0.0, 0.3));
   let start = d1.min(d2).min(d3);
 
   let circle = circle_style(p, val(0.85));
@@ -141,8 +141,8 @@ fn start_circle_style(p: Node<Vec2<f32>>) -> Node<f32> {
 }
 
 fn cross_circle_style(p: Node<Vec2<f32>>) -> Node<f32> {
-  let d1 = sd_segment_fn(p, v2_node(-0.25, 0.25), v2_node(0.25, -0.25));
-  let d2 = sd_segment_fn(p, v2_node(-0.25, -0.25), v2_node(0.25, 0.25));
+  let d1 = sd_segment(p, v2_node(-0.25, 0.25), v2_node(0.25, -0.25));
+  let d2 = sd_segment(p, v2_node(-0.25, -0.25), v2_node(0.25, 0.25));
   let cross = d1.min(d2);
 
   let circle = circle_style(p, val(0.85));
@@ -162,18 +162,18 @@ fn sphere_style(p: Node<Vec2<f32>>) -> Node<f32> {
 
 fn square_style(p: Node<Vec2<f32>>) -> Node<f32> {
   let r = 0.85;
-  let d1 = sd_segment_fn(p, v2_node(-r, r), v2_node(r, r));
-  let d2 = sd_segment_fn(p, v2_node(-r, r), v2_node(-r, -r));
-  let d3 = sd_segment_fn(p, v2_node(r, -r), v2_node(r, r));
-  let d4 = sd_segment_fn(p, v2_node(r, -r), v2_node(-r, -r));
+  let d1 = sd_segment(p, v2_node(-r, r), v2_node(r, r));
+  let d2 = sd_segment(p, v2_node(-r, r), v2_node(-r, -r));
+  let d3 = sd_segment(p, v2_node(r, -r), v2_node(r, r));
+  let d4 = sd_segment(p, v2_node(r, -r), v2_node(-r, -r));
   d1.min(d2).min(d3).min(d4)
 }
 
 fn diamond_style(p: Node<Vec2<f32>>) -> Node<f32> {
   let r = 0.85;
-  let d1 = sd_segment_fn(p, v2_node(0.0, r), v2_node(r, 0.0));
-  let d2 = sd_segment_fn(p, v2_node(0.0, r), v2_node(-r, 0.0));
-  let d3 = sd_segment_fn(p, v2_node(0.0, -r), v2_node(r, 0.0));
-  let d4 = sd_segment_fn(p, v2_node(0.0, -r), v2_node(-r, 0.0));
+  let d1 = sd_segment(p, v2_node(0.0, r), v2_node(r, 0.0));
+  let d2 = sd_segment(p, v2_node(0.0, r), v2_node(-r, 0.0));
+  let d3 = sd_segment(p, v2_node(0.0, -r), v2_node(r, 0.0));
+  let d4 = sd_segment(p, v2_node(0.0, -r), v2_node(-r, 0.0));
   d1.min(d2).min(d3).min(d4)
 }

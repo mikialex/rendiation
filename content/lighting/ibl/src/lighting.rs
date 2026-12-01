@@ -1,5 +1,5 @@
 use rendiation_lighting_gpu_system::{LightingComputeComponent, LightingComputeInvocation};
-use rendiation_shader_library::transform_dir_fn;
+use rendiation_shader_library::transform_dir;
 use rendiation_texture_core::TextureSampler;
 use rendiation_texture_gpu_base::SamplerConvertExt;
 
@@ -84,8 +84,8 @@ impl IBLLighting {
     let n_dot_v = geom_ctx.normal.dot(geom_ctx.view_dir);
     let reflect = val(2.) * n_dot_v * geom_ctx.normal - geom_ctx.view_dir;
 
-    let sample_normal = transform_dir_fn(uniform.transform, geom_ctx.normal);
-    let sample_reflect = transform_dir_fn(uniform.transform, reflect);
+    let sample_normal = transform_dir(uniform.transform, geom_ctx.normal);
+    let sample_reflect = transform_dir(uniform.transform, reflect);
 
     let diffuse = self.diffuse.sample_zero_level(self.sampler, sample_normal);
 

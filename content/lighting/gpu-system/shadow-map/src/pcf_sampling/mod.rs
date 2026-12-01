@@ -169,7 +169,7 @@ impl ShadowPCFConfig {
     let receiver_plane_depth_bias = if self.use_receiver_plane_depth_bias {
       let shadow_pos_dx = shadow_position.dpdx_fine();
       let shadow_pos_dy = shadow_position.dpdy_fine();
-      compute_receiver_plane_depth_bias_fn(shadow_pos_dx, shadow_pos_dy)
+      compute_receiver_plane_depth_bias(shadow_pos_dx, shadow_pos_dy)
     } else {
       val(Vec2::zero())
     };
@@ -184,7 +184,7 @@ impl ShadowPCFConfig {
         self.fixed_filter_size,
         reversed_depth,
       ),
-      ShadowPCFMode::OptimizedPCF => sample_shadow_pcf_optimized_fn(
+      ShadowPCFMode::OptimizedPCF => sample_shadow_pcf_optimized(
         map,
         sampler,
         shadow_position,
@@ -192,7 +192,7 @@ impl ShadowPCFConfig {
         receiver_plane_depth_bias,
         reversed_depth,
       ),
-      ShadowPCFMode::GridPCF => sample_shadow_pcf_grid_fn(
+      ShadowPCFMode::GridPCF => sample_shadow_pcf_grid(
         map,
         sampler,
         shadow_position,
@@ -201,7 +201,7 @@ impl ShadowPCFConfig {
         receiver_plane_depth_bias,
         reversed_depth,
       ),
-      ShadowPCFMode::RandomDiscPCF => sample_shadow_pcf_random_disc_fn(
+      ShadowPCFMode::RandomDiscPCF => sample_shadow_pcf_random_disc(
         map,
         sampler,
         shadow_position,

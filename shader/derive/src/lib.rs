@@ -60,6 +60,10 @@ pub fn shader_struct(args: TokenStream, input: TokenStream) -> TokenStream {
 
 /// Mark the function callable on the GPU side, auto-deduplicated by its unique name.
 ///
+/// Calling `name(..)` emits a call of the shader function, defined in the module on its first
+/// call. The macro also generates `name_inline(..)`, which expands the body at the call site
+/// instead.
+///
 /// Every `let` binding in the function body and every parameter is automatically debug name
 /// marked with its Rust variable name, same behavior as `shader_name_marked`.
 #[proc_macro_attribute]

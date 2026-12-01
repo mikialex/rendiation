@@ -27,9 +27,9 @@ pub fn sample_shadow_pcf_optimized(
   // the optimized PCF samples at offsets up to 1.5 texels, so the error is doubled
   // compared to the other PCF modes
   let fractional_sampling_error =
-    fractional_sampling_error_fn(info_node, receiver_plane_depth_bias) * val(2.);
+    fractional_sampling_error(info_node, receiver_plane_depth_bias) * val(2.);
   let light_depth =
-    apply_fractional_sampling_error_fn(light_depth, fractional_sampling_error, reversed_depth);
+    apply_fractional_sampling_error(light_depth, fractional_sampling_error, reversed_depth);
 
   // 1 unit = 1 texel
   let uv = shadow_position.xy() * info.size;
@@ -49,7 +49,7 @@ pub fn sample_shadow_pcf_optimized(
     map
       .build_compare_sample_call(
         d_sampler,
-        map_uv_to_atlas_uv_fn(sample_pos, info_node, map_size),
+        map_uv_to_atlas_uv(sample_pos, info_node, map_size),
         sample_depth,
       )
       .with_array_index(layer)

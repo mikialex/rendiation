@@ -25,7 +25,7 @@ impl GraphicsShaderProvider for VsmConvertTask<'_> {
       let layer = info.layer_index.into_u32();
       let depth = input.load_texel_layer(coord, layer, val(0));
 
-      let linear_depth = recover_linear_depth_fn(
+      let linear_depth = recover_linear_depth(
         depth,
         config.proj_linear_depth_recover_helper,
         val(self.reversed_depth),

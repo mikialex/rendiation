@@ -726,7 +726,7 @@ fn replace_padded_inner(c: Node<Std140C>, x: Node<f32>) -> Node<Std140C> {
 }
 
 fn replace_padded_inner_leaves(x: Node<f32>) -> Node<Vec4<f32>> {
-  let c = replace_padded_inner_fn(val(std140_mixed_data().c), x);
+  let c = replace_padded_inner(val(std140_mixed_data().c), x);
   let b = Std140C::b(c).expand();
   (
     Std140C::a(c),

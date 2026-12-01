@@ -1,5 +1,5 @@
 use rendiation_device_ray_tracing::RayFlagConfigRaw::RAY_FLAG_ACCEPT_FIRST_HIT_AND_END_SEARCH;
-use rendiation_shader_library::sampling::{hammersley_2d_fn, sample_hemisphere_cos_fn, tbn_fn};
+use rendiation_shader_library::sampling::{hammersley_2d, sample_hemisphere_cos, tbn};
 use rendiation_texture_core::Size;
 
 use crate::*;
@@ -257,12 +257,12 @@ impl SceneRayTracingAORenderer {
         let closest_hit_ctx = ctx.expect_closest_hit_ctx();
 
         let (shading_normal, _) = ao_cx.bindless_mesh.get_world_normal(closest_hit_ctx);
-        let hit_normal_tbn = tbn_fn(shading_normal);
+        let hit_normal_tbn = tbn(shading_normal);
 
         let origin = closest_hit_ctx.hit_world_position();
 
-        let random = hammersley_2d_fn(ao_cx.ao_sample_count.load().x(), val(MAX_SAMPLE));
-        let direction = hit_normal_tbn * sample_hemisphere_cos_fn(random);
+        let random = hammersley_2d(ao_cx.ao_sample_count.load().x(), val(MAX_SAMPLE));
+        let direction = hit_normal_tbn * sample_hemisphere_cos(random);
 
         let ray = ShaderRay { origin, direction };
 

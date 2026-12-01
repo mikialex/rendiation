@@ -54,7 +54,7 @@ pub fn fast_down_sampling<V>(
       ctx.config_work_group_size(16 * 16);
       let group_id = ctx.workgroup_id().xy();
       let local_id = ctx.local_invocation_index();
-      let coord = remap_for_wave_reduction_fn(local_id % val(64));
+      let coord = remap_for_wave_reduction(local_id % val(64));
 
       // map to 16 * 16 grid
       let x = coord.x() + ((local_id >> val(6)) % val(2)) * val(8);
@@ -123,7 +123,7 @@ pub fn fast_down_sampling<V>(
       let group_id = ctx.workgroup_id().xy();
       let local_id = ctx.local_invocation_index();
 
-      let coord = remap_for_wave_reduction_fn(local_id % val(64));
+      let coord = remap_for_wave_reduction(local_id % val(64));
 
       // map to 16 * 16 grid
       let x = coord.x() + ((local_id >> val(6)) % val(2)) * val(8);

@@ -99,20 +99,20 @@ pub fn build_bezier_curve_bernstein_pipeline(
           .case(1, || {
             let p0 = cp_data.index(val(0u32)).load();
             let p1 = cp_data.index(val(1u32)).load();
-            sw.store(de_casteljau_curve_deg1_fn(p0, p1, t));
+            sw.store(de_casteljau_curve_deg1(p0, p1, t));
           })
           .case(2, || {
             let p0 = cp_data.index(val(0u32)).load();
             let p1 = cp_data.index(val(1u32)).load();
             let p2 = cp_data.index(val(2u32)).load();
-            sw.store(de_casteljau_curve_deg2_fn(p0, p1, p2, t));
+            sw.store(de_casteljau_curve_deg2(p0, p1, p2, t));
           })
           .case(3, || {
             let p0 = cp_data.index(val(0u32)).load();
             let p1 = cp_data.index(val(1u32)).load();
             let p2 = cp_data.index(val(2u32)).load();
             let p3 = cp_data.index(val(3u32)).load();
-            sw.store(de_casteljau_curve_deg3_fn(p0, p1, p2, p3, t));
+            sw.store(de_casteljau_curve_deg3(p0, p1, p2, p3, t));
           })
           .end_with_default(|| {});
 

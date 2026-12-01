@@ -1,6 +1,6 @@
 use std::borrow::Cow;
 
-use rendiation_shader_library::color::shader_srgb_to_linear_convert_fn;
+use rendiation_shader_library::color::shader_srgb_to_linear_convert;
 use rendiation_texture_core::*;
 pub use rendiation_texture_packer::pack_2d_to_3d::MultiLayerTexturePackerConfig;
 use rendiation_texture_packer::{pack_2d_to_2d::PackResult2d, pack_2d_to_3d::*};
@@ -419,7 +419,7 @@ impl AbstractIndirectGPUTextureSystem for TexturePool {
       let textures_meta = reg.any_map.get::<TexturePoolTextureMetaInShader>().unwrap();
       let texture_meta = textures_meta.0.index(shader_texture_handle);
       let size = texture_meta.layout().size().load();
-      calculate_mip_level_fn(uv, size)
+      calculate_mip_level(uv, size)
     } else {
       // force disable mipmap compute(because using dpdx stuff is not supported in none fragment stage)
       val(0.)
@@ -450,7 +450,7 @@ impl AbstractIndirectGPUTextureSystem for TexturePool {
         || val(Vec4::zero()),
         || {
           let sampler = samplers.0.index(shader_sampler_handle).load();
-          texture_pool_sample_impl_fn(texture, sampler, texture_layout, uv, base_level)
+          texture_pool_sample_impl(texture, sampler, texture_layout, uv, base_level)
         },
       );
 
@@ -460,7 +460,7 @@ impl AbstractIndirectGPUTextureSystem for TexturePool {
         || {
           let a = tex.w();
           let rgb = tex.xyz();
-          let linear = shader_srgb_to_linear_convert_fn(rgb);
+          let linear = shader_srgb_to_linear_convert(rgb);
           (linear, a).into()
         },
         || tex,
@@ -480,8 +480,8 @@ fn texture_pool_sample_impl(
   let sampler = sampler.expand();
 
   // Apply address mode to continuous UV (handles global wrapping: fract, clamp, mirror)
-  let correct_u = shader_address_mode_fn(sampler.address_mode_u, uv.x());
-  let correct_v = shader_address_mode_fn(sampler.address_mode_v, uv.y());
+  let correct_u = shader_address_mode(sampler.address_mode_u, uv.x());
+  let correct_v = shader_address_mode(sampler.address_mode_v, uv.y());
   let uv: Node<Vec2<_>> = (correct_u, correct_v).into();
 
   // Convert to texel-local continuous coordinates (before per-corner address wrapping)
@@ -500,12 +500,9 @@ fn texture_pool_sample_impl(
   sampler.mipmap_filter.equals(LINEAR).select_branched(
     || {
       // LINEAR mipmap: trilinear — sample both levels and interpolate
-      let should_use_linear = shader_should_use_linear_filter_fn(
-        sampler.mag_filter,
-        sampler.min_filter,
-        base_sample_level,
-      );
-      let base_result = sample_texture_level_impl_fn(
+      let should_use_linear =
+        shader_should_use_linear_filter(sampler.mag_filter, sampler.min_filter, base_sample_level);
+      let base_result = sample_texture_level_impl(
         texture,
         local_coord,
         texture_meta.offset,
@@ -518,12 +515,9 @@ fn texture_pool_sample_impl(
       );
 
       let next_sample_level = base_sample_level.ceil();
-      let should_use_linear = shader_should_use_linear_filter_fn(
-        sampler.mag_filter,
-        sampler.min_filter,
-        next_sample_level,
-      );
-      let next_result = sample_texture_level_impl_fn(
+      let should_use_linear =
+        shader_should_use_linear_filter(sampler.mag_filter, sampler.min_filter, next_sample_level);
+      let next_result = sample_texture_level_impl(
         texture,
         local_coord,
         texture_meta.offset,
@@ -545,12 +539,12 @@ fn texture_pool_sample_impl(
         .select_branched(
           || {
             let next_sample_level = base_sample_level.ceil();
-            let should_use_linear = shader_should_use_linear_filter_fn(
+            let should_use_linear = shader_should_use_linear_filter(
               sampler.mag_filter,
               sampler.min_filter,
               next_sample_level,
             );
-            sample_texture_level_impl_fn(
+            sample_texture_level_impl(
               texture,
               local_coord,
               texture_meta.offset,
@@ -563,12 +557,12 @@ fn texture_pool_sample_impl(
             )
           },
           || {
-            let should_use_linear = shader_should_use_linear_filter_fn(
+            let should_use_linear = shader_should_use_linear_filter(
               sampler.mag_filter,
               sampler.min_filter,
               base_sample_level,
             );
-            sample_texture_level_impl_fn(
+            sample_texture_level_impl(
               texture,
               local_coord,
               texture_meta.offset,
@@ -623,25 +617,25 @@ fn sample_texture_level_impl(
       // Apply per-corner address mode on integer texel indices, then map to atlas
       let p00 = sample_texture_impl(
         texture,
-        shader_texel_address_2d_fn(address_u, address_v, p00, size) + offset,
+        shader_texel_address_2d(address_u, address_v, p00, size) + offset,
         level,
         layer,
       );
       let p10 = sample_texture_impl(
         texture,
-        shader_texel_address_2d_fn(address_u, address_v, p10, size) + offset,
+        shader_texel_address_2d(address_u, address_v, p10, size) + offset,
         level,
         layer,
       );
       let p01 = sample_texture_impl(
         texture,
-        shader_texel_address_2d_fn(address_u, address_v, p01, size) + offset,
+        shader_texel_address_2d(address_u, address_v, p01, size) + offset,
         level,
         layer,
       );
       let p11 = sample_texture_impl(
         texture,
-        shader_texel_address_2d_fn(address_u, address_v, p11, size) + offset,
+        shader_texel_address_2d(address_u, address_v, p11, size) + offset,
         level,
         layer,
       );
@@ -652,7 +646,7 @@ fn sample_texture_level_impl(
     },
     || {
       let base = local_coord.floor();
-      let wrapped = shader_texel_address_2d_fn(address_u, address_v, base, size);
+      let wrapped = shader_texel_address_2d(address_u, address_v, base, size);
       sample_texture_impl(texture, wrapped + offset, level, layer)
     },
   )
@@ -693,8 +687,8 @@ fn shader_texel_address_2d(
   coord: Node<Vec2<f32>>, // exact integer texel indices (f32)
   size: Node<Vec2<f32>>,  // texture dimensions
 ) -> Node<Vec2<f32>> {
-  let x = shader_texel_address_1d_fn(mode_u, coord.x(), size.x());
-  let y = shader_texel_address_1d_fn(mode_v, coord.y(), size.y());
+  let x = shader_texel_address_1d(mode_u, coord.x(), size.x());
+  let y = shader_texel_address_1d(mode_v, coord.y(), size.y());
   (x, y).into()
 }
 
@@ -740,9 +734,9 @@ fn calculate_mip_level(uv: Node<Vec2<f32>>, size: Node<Vec2<f32>>) -> Node<f32> 
   let uv_10: Node<Vec2<f32>> = ((uv.x() - val(0.5)).fract(), uv.y()).into();
   let uv_01: Node<Vec2<f32>> = (uv.x(), (uv.y() - val(0.5)).fract()).into();
   let uv_11: Node<Vec2<f32>> = ((uv.x() - val(0.5)).fract(), (uv.y() - val(0.5)).fract()).into();
-  let a = calculate_mip_level_impl_fn(uv_00 * size);
-  let b = calculate_mip_level_impl_fn(uv_10 * size);
-  let c = calculate_mip_level_impl_fn(uv_01 * size);
-  let d = calculate_mip_level_impl_fn(uv_11 * size);
+  let a = calculate_mip_level_impl(uv_00 * size);
+  let b = calculate_mip_level_impl(uv_10 * size);
+  let c = calculate_mip_level_impl(uv_01 * size);
+  let d = calculate_mip_level_impl(uv_11 * size);
   a.min(b).min(c).min(d)
 }

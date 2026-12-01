@@ -1,5 +1,5 @@
 use fast_hash_collection::FastHashMap;
-use rendiation_shader_library::transform_dir_fn;
+use rendiation_shader_library::transform_dir;
 
 use crate::*;
 
@@ -226,7 +226,7 @@ impl GraphicsShaderProvider for CubeEnvComponent<'_> {
       let cube = binding.bind_by(&self.map);
       let sampler = binding.bind_by(&ImmediateGPUSamplerViewBind);
       let params = binding.bind_by(&self.param).load().expand();
-      let direction = transform_dir_fn(params.transform, direction);
+      let direction = transform_dir(params.transform, direction);
       let result = cube.sample_zero_level(sampler, direction).xyz();
 
       builder.register::<HDRLightResult>(result * params.intensity);
@@ -279,8 +279,8 @@ impl GraphicsShaderProvider for GradientBackgroundComponent<'_> {
         .normalize();
 
       let params = binding.bind_by(&self.params);
-      let direction = transform_dir_fn(params.transform().load(), direction);
-      let v = direction_to_uv_fn(direction).y().make_local_var();
+      let direction = transform_dir(params.transform().load(), direction);
+      let v = direction_to_uv(direction).y().make_local_var();
 
       if_by(params.use_screen_space().load().into_bool(), || {
         let v2 =

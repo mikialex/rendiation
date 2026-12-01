@@ -187,12 +187,12 @@ pub trait SlugShaderComputer {
         let cond = (p12.x().max(p12.z()).max(p3.x()) * pixels_per_em.x()).less_than(val(-0.5));
         if_by(cond, || lcx.do_break());
 
-        let code = calc_root_code_fn(p12.y(), p12.w(), p3.y());
+        let code = calc_root_code(p12.y(), p12.w(), p3.y());
         if_by(code.not_equals(0), || {
           // At least one root makes a contribution. Calculate them and scale so
           // that the current pixel corresponds to the range [0,1].
 
-          let r = solve_horiz_poly_fn(p12, p3) * pixels_per_em.x();
+          let r = solve_horiz_poly(p12, p3) * pixels_per_em.x();
 
           // Bits in code tell which roots make a contribution.
           if_by((code & val(1)).not_equals(0), || {
@@ -228,10 +228,10 @@ pub trait SlugShaderComputer {
         let cond = (p12.y().max(p12.w()).max(p3.y()) * pixels_per_em.y()).less_than(val(-0.5));
         if_by(cond, || lcx.do_break());
 
-        let code = calc_root_code_fn(p12.x(), p12.z(), p3.x());
+        let code = calc_root_code(p12.x(), p12.z(), p3.x());
 
         if_by(code.not_equals(0), || {
-          let r = solve_vert_poly_fn(p12, p3) * pixels_per_em.y();
+          let r = solve_vert_poly(p12, p3) * pixels_per_em.y();
 
           if_by((code & val(1)).not_equals(0), || {
             ycov.store(ycov.load() - (r.x() + val(0.5)).saturate());
@@ -247,7 +247,7 @@ pub trait SlugShaderComputer {
         });
       });
 
-    calc_coverage_fn(xcov.load(), ycov.load(), xwgt.load(), ywgt.load(), flags)
+    calc_coverage(xcov.load(), ycov.load(), xwgt.load(), ywgt.load(), flags)
   }
 }
 

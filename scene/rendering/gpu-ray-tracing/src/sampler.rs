@@ -1,4 +1,4 @@
-use rendiation_shader_library::sampling::hammersley_2d_fn;
+use rendiation_shader_library::sampling::hammersley_2d;
 
 use crate::*;
 
@@ -79,10 +79,10 @@ impl DeviceSampler for TestSampler {
   fn reset(&self, _: Node<u32>) {}
 
   fn next(&self) -> Node<f32> {
-    hammersley_2d_fn(self.sample_count, val(64)).x()
+    hammersley_2d(self.sample_count, val(64)).x()
   }
 
   fn next_2d(&self) -> Node<Vec2<f32>> {
-    hammersley_2d_fn(self.sample_count, val(64))
+    hammersley_2d(self.sample_count, val(64))
   }
 }

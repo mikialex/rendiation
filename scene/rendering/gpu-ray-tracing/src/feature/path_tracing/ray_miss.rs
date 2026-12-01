@@ -1,4 +1,4 @@
-use rendiation_shader_library::transform_dir_fn;
+use rendiation_shader_library::transform_dir;
 use rendiation_texture_core::TextureSampler;
 use rendiation_texture_gpu_base::SamplerConvertExt;
 
@@ -141,7 +141,7 @@ impl PTRayMissCtxInvocation {
         sampler,
       } => {
         let params = params.load().expand();
-        let direction = transform_dir_fn(params.transform, world_ray_direction);
+        let direction = transform_dir(params.transform, world_ray_direction);
         map.sample_zero_level(*sampler, direction).xyz() * params.intensity
       }
       Self::Test => world_ray_direction

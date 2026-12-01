@@ -7,11 +7,14 @@ pub fn shader_api_fn_impl(_args: TokenStream, input: TokenStream) -> TokenStream
 
   let sig = &func.sig;
   let vis = &func.vis;
-  let params = &sig.inputs;
+  let attrs = &func.attrs;
   let rt = &sig.output;
-  let origin_fn = &sig.ident;
-  let fn_ident = quote::format_ident!("{}_fn", origin_fn);
   let block = &func.block;
+
+  // `name` calls the shader function, `name_inline` expands the body at the call site
+  let inline_fn = quote::format_ident!("{}_inline", sig.ident);
+  let mut inline_sig = sig.clone();
+  inline_sig.ident = inline_fn.clone();
 
   let input_nodes: Vec<_> = sig
     .inputs
@@ -79,17 +82,20 @@ pub fn shader_api_fn_impl(_args: TokenStream, input: TokenStream) -> TokenStream
     .collect();
 
   quote::quote! {
-    #vis fn #fn_ident(#params) #rt {
-      let unique_name = std::any::type_name_of_val(&#origin_fn).to_string();
+    #(#attrs)*
+    #vis #sig {
+      let unique_name = std::any::type_name_of_val(&#inline_fn);
+      let unique_name = unique_name.strip_suffix("_inline").unwrap_or(unique_name).to_string();
       let f_meta = get_shader_fn::<#rt_type>(unique_name).or_define(|builder|{
          #(#input_nodes)*
-          let r = #origin_fn(#(#names)*);
+          let r = #inline_fn(#(#names)*);
           builder.do_return(r);
       });
 
       unsafe { shader_fn_call(f_meta.inner.clone(), vec![#(#real_input_call)*]).into_node() }
     }
-    #vis #sig #block
+    #(#attrs)*
+    #vis #inline_sig #block
   }
   .into()
 }

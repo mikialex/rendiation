@@ -162,7 +162,7 @@ pub fn bias_n_dot_l(n_dot_l: Node<f32>) -> Node<f32> {
   (n_dot_l * val(1.08) - val(0.08)).saturate()
 }
 
-use rendiation_shader_library::sampling::hammersley_2d_fn;
+use rendiation_shader_library::sampling::hammersley_2d;
 
 /// for ibl
 pub fn integrate_brdf(
@@ -176,7 +176,7 @@ pub fn integrate_brdf(
   let sum = sample_count
     .into_shader_iter()
     .map(|index| {
-      let random = hammersley_2d_fn(index, sample_count);
+      let random = hammersley_2d(index, sample_count);
       let half = hemisphere_importance_sample_dggx(random, alpha_roughness);
 
       let light = val(2.0) * view.dot(half) * half - view;

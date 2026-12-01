@@ -308,7 +308,7 @@ impl CubeShadowMapInvocation {
           camera_world_position,
         );
         let direction_to_fragment = render_position - light_position_in_render;
-        let face_index = select_cube_face_fn(direction_to_fragment);
+        let face_index = select_cube_face(direction_to_fragment);
 
         let face_info = shadow_info.faces().index(face_index);
         let map_info = face_info.map_info().load();

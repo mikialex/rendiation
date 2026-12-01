@@ -464,10 +464,10 @@ impl CascadeShadowMapInvocation {
 
           let distance = render_position
             .dot((camera_world_none_translation_mat.forward() * val(Vec3::splat(-1.))).normalize());
-          let next_split = split_at_fn(split_distances, cascade_index);
+          let next_split = split_at(split_distances, cascade_index);
           let prev_split = cascade_index.equals(val(0_u32)).select_branched(
             || val(0.),
-            || split_at_fn(split_distances, cascade_index - val(1_u32)),
+            || split_at(split_distances, cascade_index - val(1_u32)),
           );
           let fade_factor = (next_split - distance) / (next_split - prev_split);
 

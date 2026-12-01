@@ -49,7 +49,7 @@ pub fn compute_z_order_dispatch_id(
   let tile_w = launch_padded_w >> val(LAUNCH_ID_TILE_POW_2);
   let tile_h = launch_padded_h >> val(LAUNCH_ID_TILE_POW_2);
 
-  let local_xy = remap_for_wave_reduction_fn(local_id);
+  let local_xy = remap_for_wave_reduction(local_id);
   let tile_x = tile_id % tile_w;
   let tile_y = tile_id / tile_h;
   let x = tile_x * val(LAUNCH_ID_TILE_SIZE) + local_xy.x();

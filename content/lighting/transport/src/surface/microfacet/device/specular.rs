@@ -1,4 +1,4 @@
-use rendiation_shader_library::sampling::tbn_fn;
+use rendiation_shader_library::sampling::tbn;
 
 use crate::*;
 
@@ -120,7 +120,7 @@ impl ShaderMicroFacetNormalDistribution for ShaderGGX {
     normal: Node<Vec3<f32>>,
     sampler: &dyn DeviceSampler,
   ) -> Node<Vec3<f32>> {
-    tbn_fn(normal) * hemisphere_importance_sample_dggx(sampler.next_2d(), self.roughness)
+    tbn(normal) * hemisphere_importance_sample_dggx(sampler.next_2d(), self.roughness)
   }
 
   fn surface_normal_pdf(
@@ -160,7 +160,7 @@ impl ShaderMicroFacetNormalDistribution for ShaderBeckmann {
     // Generate halfway vector by sampling azimuth uniformly
     let phi = val(2. * f32::PI()) * sampler.next();
     let h = (phi.cos() * sin_t, phi.sin() * sin_t, cos_t).into();
-    tbn_fn(normal) * h
+    tbn(normal) * h
   }
 
   fn surface_normal_pdf(

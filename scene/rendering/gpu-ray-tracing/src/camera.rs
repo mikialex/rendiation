@@ -1,5 +1,5 @@
 use rendiation_shader_library::{
-  sampling::concentric_sample_disk_device_fn, shader_uv_space_to_render_space,
+  sampling::concentric_sample_disk_device, shader_uv_space_to_render_space,
 };
 
 use crate::*;
@@ -113,7 +113,7 @@ pub fn compute_local_ray_in_camera_space(
   normalized_film_sample_position: Node<Vec2<f32>>, // -1. to 1.
 ) -> ShaderRay {
   // sample a point on lens
-  let position_on_lens = concentric_sample_disk_device_fn(sampler.next_2d()) * camera.lens_radius;
+  let position_on_lens = concentric_sample_disk_device(sampler.next_2d()) * camera.lens_radius;
 
   // compute point on focus plane
   let ratio = camera.focal_plane_distance / camera.focal_length;

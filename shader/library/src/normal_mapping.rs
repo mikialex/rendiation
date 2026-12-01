@@ -52,7 +52,7 @@ pub fn apply_normal_mapping(
   let st0 = uv.dpdx();
   let st1 = uv.dpdy();
 
-  let normal = perturb_normal_2_arb_fn(q0, q1, st0, st1, normal, normal_adjust, face);
+  let normal = perturb_normal_2_arb(q0, q1, st0, st1, normal, normal_adjust, face);
   builder.register::<FragmentRenderNormal>(normal);
 
   normal
@@ -78,7 +78,7 @@ pub fn apply_normal_mapping_conditional(
     let st0 = uv.dpdx();
     let st1 = uv.dpdy();
 
-    let n = perturb_normal_2_arb_fn(q0, q1, st0, st1, normal.load(), normal_adjust, face);
+    let n = perturb_normal_2_arb(q0, q1, st0, st1, normal.load(), normal_adjust, face);
     normal.store(n);
   });
 
@@ -107,7 +107,7 @@ pub fn apply_normal_mapping_conditional_uniform_cfg(
 
     let face = builder.query::<FragmentFrontFacing>().select(1., -1.);
 
-    let n = perturb_normal_2_arb_fn(q0, q1, st0, st1, normal.load(), normal_adjust, face);
+    let n = perturb_normal_2_arb(q0, q1, st0, st1, normal.load(), normal_adjust, face);
     normal.store(n);
   });
 

@@ -1,4 +1,4 @@
-use rendiation_shader_library::color::shader_linear_to_srgb_convert_fn;
+use rendiation_shader_library::color::shader_linear_to_srgb_convert;
 use rendiation_texture_gpu_process::*;
 
 use crate::*;
@@ -47,19 +47,19 @@ impl GraphicsShaderProvider for PostProcess<'_> {
         .enable_chromatic_aberration
         .into_bool()
         .select_branched(
-          || chromatic_aberration_fn(uv, config.chromatic_aberration, input_tex, sampler),
+          || chromatic_aberration(uv, config.chromatic_aberration, input_tex, sampler),
           || input_tex.sample_zero_level(sampler, uv).xyz(),
         )
         .make_local_var();
 
       if_by(config.enable_vignette.into_bool(), || {
-        input.store(compute_vignette_fn(uv, config.vignette, input.load()));
+        input.store(compute_vignette(uv, config.vignette, input.load()));
       });
 
       let output = if self.target_is_srgb {
         input.load()
       } else {
-        shader_linear_to_srgb_convert_fn(input.load())
+        shader_linear_to_srgb_convert(input.load())
       };
 
       builder.store_fragment_out_vec4f(0, (output, val(1.0)))

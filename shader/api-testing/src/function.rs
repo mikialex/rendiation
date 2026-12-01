@@ -62,22 +62,22 @@ fn chain_d(x: Node<u32>) -> Node<u32> {
 #[shader_fn]
 fn chain_c(x: Node<u32>) -> Node<u32> {
   let before = x + val(2);
-  let nested = chain_d_fn(before);
+  let nested = chain_d(before);
   nested + before
 }
 
 // chain_d is already defined by chain_c, it is only called here
 #[shader_fn]
 fn chain_b(x: Node<u32>) -> Node<u32> {
-  chain_c_fn(x) * val(2) + chain_d_fn(x)
+  chain_c(x) * val(2) + chain_d(x)
 }
 
 // the nested definitions begin inside the branches
 #[shader_fn]
 fn chain_a(x: Node<u32>) -> Node<u32> {
   let result = val(0_u32).make_local_var();
-  if_by(x.greater_than(val(3)), || result.store(chain_b_fn(x)))
-    .else_by(|| result.store(chain_c_fn(x) + val(1000)));
+  if_by(x.greater_than(val(3)), || result.store(chain_b(x)))
+    .else_by(|| result.store(chain_c(x) + val(1000)));
   result.load()
 }
 
@@ -224,9 +224,9 @@ fn loop_caller(x: Node<u32>) -> Node<u32> {
   let sum = val(0_u32).make_local_var();
   x.into_shader_iter().for_each(|i, cx| {
     switch_by(i % val(3))
-      .case(0, || sum.store(sum.load() + loop_callee_a_fn(i)))
+      .case(0, || sum.store(sum.load() + loop_callee_a(i)))
       .case(1, || cx.do_continue())
-      .end_with_default(|| sum.store(sum.load() + loop_callee_b_fn(i)));
+      .end_with_default(|| sum.store(sum.load() + loop_callee_b(i)));
     if_by(sum.load().greater_than(val(100)), || cx.do_break());
   });
   sum.load()
@@ -438,12 +438,8 @@ fn fn_macro_style() {
   check_compute(|builder| {
     let f = runtime_values(builder).f;
     let v = f.splat::<Vec3<f32>>();
-    keep(scale_offset_fn(v, f, v));
-    keep(scale_offset_fn(
-      v,
-      constant_one_fn(),
-      val(Vec3::new(1., 2., 3.)),
-    ));
+    keep(scale_offset(v, f, v));
+    keep(scale_offset(v, constant_one(), val(Vec3::new(1., 2., 3.))));
   });
 }
 
@@ -463,8 +459,8 @@ fn fn_manual_style() {
 fn fn_nested_definition() {
   check_compute(|builder| {
     let u = runtime_values(builder).u;
-    keep(chain_a_fn(u));
-    keep(loop_caller_fn(u));
+    keep(chain_a(u));
+    keep(loop_caller(u));
   });
 }
 
@@ -474,14 +470,14 @@ fn fn_defined_in_entry_control_flow() {
   check_compute(|builder| {
     let u = runtime_values(builder).u;
     loop_by(|cx| {
-      keep(chain_d_fn(u));
+      keep(chain_d(u));
       cx.do_break();
     });
     switch_by(u)
-      .case(0, || keep(chain_b_fn(u)))
-      .end_with_default(|| keep(chain_c_fn(u)));
-    if_by(u.equals(1), || keep(chain_a_fn(u)));
-    keep(u.into_shader_iter().map(loop_callee_a_fn).sum());
+      .case(0, || keep(chain_b(u)))
+      .end_with_default(|| keep(chain_c(u)));
+    if_by(u.equals(1), || keep(chain_a(u)));
+    keep(u.into_shader_iter().map(loop_callee_a).sum());
   });
 }
 
@@ -491,15 +487,15 @@ fn fn_defined_in_entry_control_flow() {
 fn fn_defined_once() {
   let module = build_compute(|builder| {
     let u = runtime_values(builder).u;
-    keep(chain_d_fn(u));
-    keep(chain_a_fn(u));
-    keep(chain_a_fn(u + val(1)));
-    keep(chain_c_fn(u) + chain_b_fn(u));
+    keep(chain_d(u));
+    keep(chain_a(u));
+    keep(chain_a(u + val(1)));
+    keep(chain_c(u) + chain_b(u));
 
     let define = || {
       get_shader_fn::<u32>("fn_defined_once".to_string()).or_define(|cx| {
         let x = cx.push_fn_parameter_by(u);
-        cx.do_return(chain_d_fn(x) + chain_d_fn(x + val(1)));
+        cx.do_return(chain_d(x) + chain_d(x + val(1)));
       })
     };
     let typed = define();
@@ -517,14 +513,10 @@ fn fn_defined_once() {
 fn fn_call_as_argument_and_condition() {
   check_compute(|builder| {
     let u = runtime_values(builder).u;
-    keep(pick_fn(
-      in_range_fn(u, val(2), val(5)),
-      chain_d_fn(u),
-      chain_c_fn(u),
-    ));
+    keep(pick(in_range(u, val(2), val(5)), chain_d(u), chain_c(u)));
     let r = val(0_u32).make_local_var();
     if_by(u.equals(0), || r.store(val(1)))
-      .else_if(in_range_fn(u, val(2), val(5)), || r.store(chain_b_fn(u)))
+      .else_if(in_range(u, val(2), val(5)), || r.store(chain_b(u)))
       .else_by(|| r.store(val(3)));
     keep(r.load());
   });
@@ -537,8 +529,8 @@ fn fn_control_flow() {
   check_compute(|builder| {
     let RuntimeValues { u, f, .. } = runtime_values(builder);
     keep(classify(u));
-    keep(early_return_macro_fn(f));
-    keep(loop_callee_b_fn(u));
+    keep(early_return_macro(f));
+    keep(loop_callee_b(u));
   });
 }
 
@@ -557,14 +549,14 @@ fn fn_parameter_and_return_types() {
     keep(pass_through("vec2_bool", u.equals(0).splat::<Vec2<bool>>()));
     keep(pass_through("mat2", zeroed_val::<Mat2<f32>>() * f));
     keep(pass_through("mat3", zeroed_val::<Mat3<f32>>() * f));
-    keep(pass_through("mat4", make_matrix_fn(f)));
+    keep(pass_through("mat4", make_matrix(f)));
     keep(pass_through("mat2x3", zeroed_val::<Mat2x3<f32>>()));
     keep(pass_through("mat3x2", zeroed_val::<Mat3x2<f32>>()));
     keep(pass_through("mat2x4", zeroed_val::<Mat2x4<f32>>()));
     keep(pass_through("mat3x4", zeroed_val::<Mat3x4<f32>>()));
     keep(pass_through("mat4x2", zeroed_val::<Mat4x2<f32>>()));
     keep(pass_through("mat4x3", zeroed_val::<Mat4x3<f32>>()));
-    keep(pass_through("struct", make_ray_fn(f, u.equals(0))));
+    keep(pass_through("struct", make_ray(f, u.equals(0))));
     keep(pass_through("std430", zeroed_val::<FnStd430Item>()));
     keep(pass_through("std140_inner", zeroed_val::<FnStd140Inner>()));
     keep(pass_through("std140_outer", zeroed_val::<FnStd140Outer>()));
@@ -583,7 +575,7 @@ fn fn_parameter_and_return_types() {
 fn fn_struct_parameter_and_return() {
   check_compute(|builder| {
     let RuntimeValues { u, f, .. } = runtime_values(builder);
-    keep(ray_plane_distance_fn(make_ray_fn(f, u.equals(0))));
+    keep(ray_plane_distance(make_ray(f, u.equals(0))));
 
     let item = ENode::<FnStd430Item> {
       position: f.splat(),
@@ -591,7 +583,7 @@ fn fn_struct_parameter_and_return() {
       flags: u.splat(),
       id: u,
     };
-    keep(process_item_fn(item.construct(), f).expand().id);
+    keep(process_item(item.construct(), f).expand().id);
 
     let inner = ENode::<FnStd140Inner> { value: f }.construct();
     let outer = ENode::<FnStd140Outer> {
@@ -600,9 +592,9 @@ fn fn_struct_parameter_and_return() {
       tail: f,
       direction: f.splat(),
     };
-    let result = std140_shuffle_fn(outer.construct(), inner).expand();
+    let result = std140_shuffle(outer.construct(), inner).expand();
     keep(result.inner.expand().value + result.tail);
-    keep(std140_through_pointer_fn(outer.construct()));
+    keep(std140_through_pointer(outer.construct()));
   });
 }
 
@@ -653,8 +645,8 @@ fn fn_texture_parameter() {
     let tex_a: BindingNode<ShaderTexture2D> = fake_binding(0);
     let tex_b: BindingNode<ShaderTexture2D> = fake_binding(1);
     let sampler: BindingNode<ShaderSampler> = fake_binding(2);
-    keep(texture_lookup_fn(tex_a, sampler, f.splat()));
-    keep(texture_lookup_fn(tex_b, sampler, f.splat()));
+    keep(texture_lookup(tex_a, sampler, f.splat()));
+    keep(texture_lookup(tex_b, sampler, f.splat()));
   });
 }
 
@@ -682,8 +674,8 @@ fn fn_barrier_and_assertion() {
 #[test]
 fn fn_constants_and_locals() {
   check_compute(|builder| {
-    keep(constants_and_locals_fn(runtime_values(builder).f));
-    keep(constants_and_locals_fn(val(1.)));
+    keep(constants_and_locals(runtime_values(builder).f));
+    keep(constants_and_locals(val(1.)));
   });
 }
 
@@ -700,7 +692,7 @@ fn fn_debug_labels() {
         param.mark_debug_label("param");
         let local = param.make_local_var();
         unsafe { local.raw().get_raw_ptr().into_node::<AnyType>() }.mark_debug_label("local");
-        let nested = early_return_macro_fn(param);
+        let nested = early_return_macro(param);
         nested.mark_debug_label("nested_result");
         let doubled = nested * val(2.);
         doubled.mark_debug_label("doubled");
@@ -775,12 +767,12 @@ fn fn_in_both_graphics_stages() {
   check_graphics(|builder| {
     builder.vertex(|builder, _| {
       let index = builder.query::<VertexIndex>();
-      builder.set_vertex_out::<FnVaryingValue>(early_return_macro_fn(index.into_f32()));
-      keep(chain_a_fn(index));
+      builder.set_vertex_out::<FnVaryingValue>(early_return_macro(index.into_f32()));
+      keep(chain_a(index));
     });
     builder.fragment(|builder, _| {
       let v = builder.query::<FnVaryingValue>();
-      keep(early_return_macro_fn(v) + chain_a_fn(v.into_u32()).into_f32());
+      keep(early_return_macro(v) + chain_a(v.into_u32()).into_f32());
     });
   });
 }
@@ -794,16 +786,16 @@ fn fn_with_entry_outputs() {
     builder.vertex(|builder, _| {
       let index = builder.query::<VertexIndex>();
       let f = index.into_f32();
-      let position = make_matrix_fn(f) * vec4_node((f.splat::<Vec3<f32>>(), val(1.)));
+      let position = make_matrix(f) * vec4_node((f.splat::<Vec3<f32>>(), val(1.)));
       builder.register::<ClipPosition>(position);
-      builder.set_vertex_out::<FnVaryingValue>(early_return_macro_fn(f));
-      keep(loop_caller_fn(index));
+      builder.set_vertex_out::<FnVaryingValue>(early_return_macro(f));
+      keep(loop_caller(index));
     });
     builder.fragment(|builder, _| {
       let v = builder.query::<FnVaryingValue>();
       let slot = builder.define_out_by(channel(TextureFormat::Rgba8Unorm));
-      builder.store_fragment_out_vec4f(slot, constants_and_locals_fn(v));
-      keep(chain_a_fn(v.into_u32()));
+      builder.store_fragment_out_vec4f(slot, constants_and_locals(v));
+      keep(chain_a(v.into_u32()));
     });
   });
 }
@@ -821,7 +813,7 @@ fn fn_fragment_only_operations() {
       let v = builder.query::<FnVaryingValue>();
       let tex: BindingNode<ShaderTexture2D> = fake_binding(0);
       let sampler: BindingNode<ShaderSampler> = fake_binding(1);
-      keep(sample_with_derivative_fn(tex, sampler, v.splat()));
+      keep(sample_with_derivative(tex, sampler, v.splat()));
       let r = get_shader_fn::<f32>("fn_fragment_discard".to_string())
         .or_define(|cx| {
           let x = cx.push_fn_parameter_by(v);
@@ -859,7 +851,7 @@ fn recursive(x: Node<u32>) -> Node<u32> {
 
 #[shader_fn]
 fn recursive_macro(x: Node<u32>) -> Node<u32> {
-  x.equals(0).select(val(0), recursive_macro_fn(x - val(1)))
+  x.equals(0).select(val(0), recursive_macro(x - val(1)))
 }
 
 /// the same case in the macro style
@@ -867,18 +859,18 @@ fn recursive_macro(x: Node<u32>) -> Node<u32> {
 #[should_panic(expected = "recursive fn definition is not allowed")]
 fn fn_recursive_definition_macro() {
   build_compute(|builder| {
-    keep(recursive_macro_fn(runtime_values(builder).u));
+    keep(recursive_macro(runtime_values(builder).u));
   });
 }
 
 #[shader_fn]
 fn mutual_a(x: Node<u32>) -> Node<u32> {
-  mutual_b_fn(x) + val(1)
+  mutual_b(x) + val(1)
 }
 
 #[shader_fn]
 fn mutual_b(x: Node<u32>) -> Node<u32> {
-  mutual_a_fn(x) * val(2)
+  mutual_a(x) * val(2)
 }
 
 /// the indirect recursion is rejected too
@@ -886,7 +878,7 @@ fn mutual_b(x: Node<u32>) -> Node<u32> {
 #[should_panic(expected = "recursive fn definition is not allowed")]
 fn fn_mutual_recursive_definition() {
   build_compute(|builder| {
-    keep(mutual_a_fn(runtime_values(builder).u));
+    keep(mutual_a(runtime_values(builder).u));
   });
 }
 
@@ -994,7 +986,7 @@ where
 #[pollster::test]
 async fn fn_gpu_nested_definition() {
   check_fn(
-    |v| chain_a_fn(v) + chain_d_fn(v) * val(10000),
+    |v| chain_a(v) + chain_d(v) * val(10000),
     |v| chain_a_cpu(v) + chain_d_cpu(v) * 10000,
   )
   .await;
@@ -1016,13 +1008,13 @@ async fn fn_gpu_defined_in_entry_control_flow() {
     |v| {
       let sum = val(0_u32).make_local_var();
       v.into_shader_iter()
-        .for_each(|i, _| sum.store(sum.load() + chain_d_fn(i)));
+        .for_each(|i, _| sum.store(sum.load() + chain_d(i)));
       switch_by(v % val(3))
-        .case(0, || sum.store(sum.load() + chain_b_fn(v)))
-        .case(1, || sum.store(sum.load() + chain_c_fn(v) * val(2)))
-        .end_with_default(|| sum.store(sum.load() + chain_b_fn(v) * val(3)));
+        .case(0, || sum.store(sum.load() + chain_b(v)))
+        .case(1, || sum.store(sum.load() + chain_c(v) * val(2)))
+        .end_with_default(|| sum.store(sum.load() + chain_b(v) * val(3)));
       if_by(v.greater_than(val(5)), || {
-        sum.store(sum.load() + chain_a_fn(v))
+        sum.store(sum.load() + chain_a(v))
       });
       sum.load()
     },
@@ -1048,7 +1040,7 @@ async fn fn_gpu_defined_in_entry_control_flow() {
 async fn fn_gpu_return_paths() {
   check_fn(classify, classify_cpu).await;
   check_fn(
-    |v| early_return_macro_fn(v.into_f32()),
+    |v| early_return_macro(v.into_f32()),
     |v| early_return_macro_cpu(v as f32),
   )
   .await;
@@ -1058,7 +1050,7 @@ async fn fn_gpu_return_paths() {
 /// cases of the outer function
 #[pollster::test]
 async fn fn_gpu_loop_in_function() {
-  check_fn(loop_caller_fn, loop_caller_cpu).await;
+  check_fn(loop_caller, loop_caller_cpu).await;
 }
 
 /// the bool parameter and return, the call results as the arguments, and the call in the else if
@@ -1066,7 +1058,7 @@ async fn fn_gpu_loop_in_function() {
 #[pollster::test]
 async fn fn_gpu_bool_and_call_arguments() {
   check_fn(
-    |v| pick_fn(in_range_fn(v, val(3), val(9)), chain_d_fn(v), v + val(100)),
+    |v| pick(in_range(v, val(3), val(9)), chain_d(v), v + val(100)),
     |v| {
       if (3..9).contains(&v) {
         chain_d_cpu(v)
@@ -1080,7 +1072,7 @@ async fn fn_gpu_bool_and_call_arguments() {
     |v| {
       let r = val(0_u32).make_local_var();
       if_by(v.equals(0), || r.store(val(1)))
-        .else_if(in_range_fn(v, val(2), val(5)), || r.store(chain_d_fn(v)))
+        .else_if(in_range(v, val(2), val(5)), || r.store(chain_d(v)))
         .else_by(|| r.store(val(3)));
       r.load()
     },
@@ -1097,7 +1089,7 @@ async fn fn_gpu_bool_and_call_arguments() {
 #[pollster::test]
 async fn fn_gpu_struct() {
   check_fn(
-    |v| ray_plane_distance_fn(make_ray_fn(v.into_f32(), (v % val(2)).equals(0))),
+    |v| ray_plane_distance(make_ray(v.into_f32(), (v % val(2)).equals(0))),
     |v| {
       if v % 2 == 0 { v as f32 / 2. + 1. } else { -1. }
     },
@@ -1120,7 +1112,7 @@ async fn fn_gpu_host_struct() {
       }
     })
     .collect();
-  let result = gpu_map(&input, |item| process_item_fn(item, val(2.))).await;
+  let result = gpu_map(&input, |item| process_item(item, val(2.))).await;
 
   let fields = |s: &FnStd430Item| (s.position, s.weight, s.flags, s.id);
   let result: Vec<_> = result.iter().map(fields).collect();
@@ -1150,7 +1142,7 @@ async fn fn_gpu_padded_struct() {
         direction: vec3_node((f, f + val(3.), val(1.))),
       };
       let extra = ENode::<FnStd140Inner> { value: f * val(2.) };
-      let r = std140_shuffle_fn(outer.construct(), extra.construct()).expand();
+      let r = std140_shuffle(outer.construct(), extra.construct()).expand();
       let d = r.direction;
       vec4_node((
         r.head,
@@ -1175,8 +1167,8 @@ async fn fn_gpu_padded_struct() {
         direction: vec3_node((f, f + val(3.), val(1.))),
       };
       let extra = ENode::<FnStd140Inner> { value: f * val(2.) };
-      let shuffled = std140_shuffle_fn(outer.construct(), extra.construct());
-      let r = std140_through_pointer_fn(shuffled).expand();
+      let shuffled = std140_shuffle(outer.construct(), extra.construct());
+      let r = std140_through_pointer(shuffled).expand();
       let d = r.direction;
       let d = d.x() * val(100.) + d.y() * val(10.) + d.z();
       vec4_node((r.head, r.inner.expand().value, r.tail, d))
@@ -1203,7 +1195,7 @@ async fn fn_gpu_matrix() {
       ));
       let m2x3 = (val(Vec3::new(1., 2., 3.)), vec3_node((f, val(0.), val(1.)))).into();
       let v = vec3_node((f, val(1.), val(2.)));
-      matrix_combine_fn(m3, make_matrix_fn(f), m2x3, v)
+      matrix_combine(m3, make_matrix(f), m2x3, v)
     },
     |v| {
       let f = v as f32;
@@ -1230,7 +1222,7 @@ async fn fn_gpu_array() {
       array.index(1).store(v * val(2));
       array.index(2).store(v + val(3));
       array.index(3).store(val(7));
-      array_tail_sum(array_reverse_fn(array.load()), v % val(5))
+      array_tail_sum(array_reverse(array.load()), v % val(5))
     },
     |v| {
       let reversed = [7, v + 3, v * 2, v];
@@ -1244,7 +1236,7 @@ async fn fn_gpu_array() {
 #[pollster::test]
 async fn fn_gpu_constants_and_locals() {
   check_fn(
-    |v| constants_and_locals_fn(v.into_f32()),
+    |v| constants_and_locals(v.into_f32()),
     |v| Vec4::new(3.5, 6.25, 11., 3. * v as f32 + 4.),
   )
   .await;

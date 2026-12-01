@@ -52,7 +52,7 @@ pub fn compute_normal_offset(
     // todo, this wrong for direction light
     let light_dir = (-position_in_shadow_center_without_translation_space).normalize();
     let n_dot_l = normal.dot(light_dir);
-    get_shadow_pos_offset_fn(n_dot_l, normal, texel_world_size, normal_bias)
+    get_shadow_pos_offset(n_dot_l, normal, texel_world_size, normal_bias)
   } else {
     texel_world_size * normal_bias * normal
   }

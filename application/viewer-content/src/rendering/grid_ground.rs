@@ -88,7 +88,7 @@ impl GraphicsShaderProvider for GridGroundShading<'_> {
       let camera_offset = (camera_world_position.f1.xz() * shading.scale).fract()
         + (camera_world_position.f2.xz() * shading.scale).fract();
 
-      let coverage = pristine_grid_fn(
+      let coverage = pristine_grid(
         camera_offset + local,
         local,
         shading.line_width,

@@ -23,7 +23,7 @@ pub fn build_ray_hit_shader(
       let (light_sample, should_sample) = pt_cx.lighting.importance_sampling_light(origin, sampler);
 
       let (_, geometry_normal, _) = pt_cx.bindless_mesh.get_world_normal_and_uv(closest_hit_ctx);
-      let out_ray_origin = offset_ray_hit_fn(origin, geometry_normal);
+      let out_ray_origin = offset_ray_hit(origin, geometry_normal);
 
       let ray = ShaderRay {
         origin: out_ray_origin,
@@ -76,7 +76,7 @@ pub fn build_ray_hit_shader(
       } = surface.importance_sampling_brdf(view_dir, sampler);
 
       let out_ray_origin = closest_hit_ctx.hit_world_position();
-      let out_ray_origin = offset_ray_hit_fn(out_ray_origin, geometry_normal);
+      let out_ray_origin = offset_ray_hit(out_ray_origin, geometry_normal);
 
       // the brdf is only defined in the upper hemisphere of the shading normal
       let view_above = shading_normal.dot(view_dir).greater_than(0.);

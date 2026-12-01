@@ -325,7 +325,7 @@ pub fn compute_shadow_position(
   // the normal bias is in texel units, so that it scales with the shadow
   // map resolution, note for perspective projections this is the texel
   // size at the near plane
-  let texel_world_size = shadow_texel_world_size_fn(
+  let texel_world_size = shadow_texel_world_size(
     shadow_center_without_translation_to_shadowmap_ndc,
     position_in_shadow_center_without_translation_space,
     map_info,

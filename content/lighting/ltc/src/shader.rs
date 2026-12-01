@@ -73,8 +73,8 @@ impl LTCxLightEval {
     let light_color = l.intensity;
 
     let mut spec = disk.into_bool().select_branched(
-      || ltc_evaluate_disk_fn(normal, view_dir, position, min_v, light, ltc_2, sampler, cp),
-      || ltc_evaluate_rect_fn(normal, view_dir, position, min_v, light, ltc_2, sampler, cp),
+      || ltc_evaluate_disk(normal, view_dir, position, min_v, light, ltc_2, sampler, cp),
+      || ltc_evaluate_rect(normal, view_dir, position, min_v, light, ltc_2, sampler, cp),
     );
 
     // BRDF shadowing and Fresnel
@@ -89,12 +89,12 @@ impl LTCxLightEval {
 
     let diff = disk.into_bool().select_branched(
       || {
-        ltc_evaluate_disk_fn(
+        ltc_evaluate_disk(
           normal, view_dir, position, identity, light, ltc_2, sampler, cp,
         )
       },
       || {
-        ltc_evaluate_rect_fn(
+        ltc_evaluate_rect(
           normal, view_dir, position, identity, light, ltc_2, sampler, cp,
         )
       },
@@ -297,7 +297,7 @@ pub fn ltc_evaluate_disk(
       let c2 = val(1.0) - a * (val(1.0) + x0 * x0) - b * (val(1.0) + y0 * y0);
       let c3 = val(1.0);
 
-      let roots = solve_cubic_fn((c0, c1, c2, c3).into());
+      let roots = solve_cubic((c0, c1, c2, c3).into());
       let e1 = roots.x();
       let e2 = roots.y();
       let e3 = roots.z();

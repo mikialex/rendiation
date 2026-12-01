@@ -73,7 +73,7 @@ impl PunctualShaderLight for ENode<PointLightShaderInfo> {
     let position_in_render = hpt_sub_hpt(self.position, ctx.camera_world_position);
     let direction = ctx.position - position_in_render;
     let distance = direction.length();
-    let factor = punctual_light_intensity_to_illuminance_factor_fn(distance, self.cutoff_distance);
+    let factor = punctual_light_intensity_to_illuminance_factor(distance, self.cutoff_distance);
 
     ENode::<ShaderIncidentLight> {
       color: self.luminance_intensity * factor,
@@ -111,12 +111,12 @@ impl PunctualShaderLight for ENode<SpotLightShaderInfo> {
     let direction = ctx.position - position_in_render;
     let distance = direction.length();
     let distance_factor =
-      punctual_light_intensity_to_illuminance_factor_fn(distance, self.cutoff_distance);
+      punctual_light_intensity_to_illuminance_factor(distance, self.cutoff_distance);
 
     let direction = direction.normalize();
     let angle_cos = direction.dot(self.direction);
     let angle_factor =
-      spot_light_angle_attenuation_fn(angle_cos, self.half_cone_cos, self.half_inner_cone_cos);
+      spot_light_angle_attenuation(angle_cos, self.half_cone_cos, self.half_inner_cone_cos);
 
     let intensity_factor = distance_factor * angle_factor;
 

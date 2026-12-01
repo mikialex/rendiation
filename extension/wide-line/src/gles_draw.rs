@@ -228,7 +228,7 @@ impl GraphicsShaderProvider for WideLineGPU<'_> {
       let enable_line_pattern = line_param.style_pattern.not_equals(val(0));
       let coord = builder.query::<FragmentPosition>().xy();
       let sc_coord = builder.query::<WideLineScreenCoord>();
-      let should_discard_by_pattern = enable_line_pattern.and(discard_by_line_pattern_fn(
+      let should_discard_by_pattern = enable_line_pattern.and(discard_by_line_pattern(
         line_param.style_factor,
         line_param.style_pattern,
         sc_coord,
@@ -239,7 +239,7 @@ impl GraphicsShaderProvider for WideLineGPU<'_> {
       });
 
       let enable_round_joint = line_param.enable_round_joint.into_bool();
-      let should_discard_by_joint_style = enable_round_joint.and(discard_by_round_corner_fn(uv));
+      let should_discard_by_joint_style = enable_round_joint.and(discard_by_round_corner(uv));
       if_by(should_discard_by_joint_style, || {
         builder.discard();
       });

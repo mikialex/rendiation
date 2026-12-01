@@ -1,5 +1,5 @@
 use rendiation_lighting_punctual::{
-  punctual_light_intensity_to_illuminance_factor_fn, spot_light_angle_attenuation_fn,
+  punctual_light_intensity_to_illuminance_factor, spot_light_angle_attenuation,
 };
 
 use crate::*;
@@ -106,7 +106,7 @@ impl ShaderLightSource for PointLightStorageShaderAPIInstance {
     let distance = sampling_dir.length();
     // although we are compute radiance here, but it's a dirac distribution, so we have to do
     // the distance factor, which already contains the inverse square falloff
-    let factor = punctual_light_intensity_to_illuminance_factor_fn(distance, self.cutoff_distance);
+    let factor = punctual_light_intensity_to_illuminance_factor(distance, self.cutoff_distance);
     self.luminance_intensity * factor
   }
 
@@ -175,12 +175,12 @@ impl ShaderLightSource for SpotLightStorageShaderAPIInstance {
     // although we are compute radiance here, but it's a dirac distribution, so we have to do
     // the distance factor, which already contains the inverse square falloff
     let distance_factor =
-      punctual_light_intensity_to_illuminance_factor_fn(distance, self.cutoff_distance);
+      punctual_light_intensity_to_illuminance_factor(distance, self.cutoff_distance);
     // the sampling direction is from surface to light, while the cone is defined in the
     // light to surface direction, so negate it here
     let angle_cos = (sampling_dir / distance).dot(self.direction) * val(-1.0);
     let angle_factor =
-      spot_light_angle_attenuation_fn(angle_cos, self.half_cone_cos, self.half_inner_cone_cos);
+      spot_light_angle_attenuation(angle_cos, self.half_cone_cos, self.half_inner_cone_cos);
     self.luminance_intensity * (distance_factor * angle_factor)
   }
 

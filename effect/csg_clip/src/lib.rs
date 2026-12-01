@@ -417,8 +417,7 @@ impl GraphicsShaderProvider for RayMarchingCsgExpression {
         });
         let back_depth_start = back_depth_start.load();
 
-        let start =
-          compute_start_point_fn(uv, back_depth_start, camera_position_world, ndc_to_render);
+        let start = compute_start_point(uv, back_depth_start, camera_position_world, ndc_to_render);
         let dir = (camera_position_world - start).normalize();
         let (back_to_front_marched_depth, back_to_front_intersected) = ray_marching(
           &eval,
@@ -430,7 +429,7 @@ impl GraphicsShaderProvider for RayMarchingCsgExpression {
           render_to_ndc,
         );
 
-        let start = compute_start_point_fn(uv, front_depth, camera_position_world, ndc_to_render);
+        let start = compute_start_point(uv, front_depth, camera_position_world, ndc_to_render);
         let dir = (start - camera_position_world).normalize();
         let (front_to_back_marched_depth, front_to_back_intersected) = ray_marching(
           &eval,
@@ -445,7 +444,7 @@ impl GraphicsShaderProvider for RayMarchingCsgExpression {
         let fill_depth = clip_depth.make_local_var();
         if_by(has_clip, || {
           let clip_point =
-            compute_start_point_fn(uv, clip_depth, camera_position_world, ndc_to_render);
+            compute_start_point(uv, clip_depth, camera_position_world, ndc_to_render);
           let dir = clip_point - camera_position_world;
           let is_clip_surface_back_face = clip_normal.dot(dir).greater_than(val(0.));
 
