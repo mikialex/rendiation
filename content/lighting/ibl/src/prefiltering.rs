@@ -115,7 +115,7 @@ pub fn generate_pre_filter_map(
   PreFilterMapGenerationResult { diffuse, specular }
 }
 
-fn cube_face_view(cube: &GPUCubeTextureView, face_idx: u32, level: u32) -> GPU2DTextureView {
+pub fn cube_face_view(cube: &GPUCubeTextureView, face_idx: u32, level: u32) -> GPU2DTextureView {
   let view = cube.resource.create_view(TextureViewDescriptor {
     label: None,
     format: None,
@@ -131,7 +131,11 @@ fn cube_face_view(cube: &GPUCubeTextureView, face_idx: u32, level: u32) -> GPU2D
   GPU2DTextureView::try_from(view).unwrap()
 }
 
-fn create_cube(device: &GPUDevice, resolution: u32, level: MipLevelCount) -> GPUCubeTextureView {
+pub fn create_cube(
+  device: &GPUDevice,
+  resolution: u32,
+  level: MipLevelCount,
+) -> GPUCubeTextureView {
   let size_ = Size::from_u32_pair_min_one((resolution, resolution));
   let size = Extent3d {
     width: resolution,
@@ -169,7 +173,7 @@ fn create_cube(device: &GPUDevice, resolution: u32, level: MipLevelCount) -> GPU
 /// are in [-1, 1], s points to the right and t points down in the face image. The columns are the
 /// s axis, the t axis and the major axis, which follow the WebGPU cube face selection table, so the
 /// generated face matches the hardware cube sampling.
-fn face_direction_iter() -> impl Iterator<Item = (usize, Mat4<f32>)> {
+pub fn face_direction_iter() -> impl Iterator<Item = (usize, Mat4<f32>)> {
   let w = [0., 0., 0., 1.];
   [
     // positive x

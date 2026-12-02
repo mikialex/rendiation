@@ -11,6 +11,7 @@ log = { workspace = true }
 dyn-clone = { workspace = true }
 database = { workspace = true }
 rendiation-algebra = { workspace = true }
+rendiation-lighting-shadow-sampling = { workspace = true }
 rendiation-shader-api = { workspace = true }
 rendiation-shader-library = { workspace = true }
 rendiation-texture-core = { workspace = true }

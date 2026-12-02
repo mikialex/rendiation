@@ -56,15 +56,12 @@ fn build_cube_face_infos(
     let col = face % 2;
     let row = face / 2;
 
-    let map_info = ShadowMapAddressInfo {
-      layer_index: pack.depth as i32,
-      size: Vec2::new(face_w as f32, face_h as f32),
-      offset: Vec2::new(
-        (origin.x + col * face_w) as f32,
-        (origin.y + row * face_h) as f32,
-      ),
-      ..Default::default()
-    };
+    let size = Vec2::new(face_w as f32, face_h as f32);
+    let offset = Vec2::new(
+      (origin.x + col * face_w) as f32,
+      (origin.y + row * face_h) as f32,
+    );
+    let map_info = ShadowMapAddressInfo::new(pack.depth as i32, size, offset);
 
     let world_inv = face_worlds[face].inverse_or_identity();
     CubeFaceShadowMapInfo {

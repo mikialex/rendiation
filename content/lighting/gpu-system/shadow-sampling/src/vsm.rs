@@ -1,5 +1,45 @@
-use super::*;
 use crate::*;
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct VSMConfig {
+  /// the blur kernel size in texels of the vsm pre-filter passes
+  pub filter_size: f32,
+  /// the variance bias, scaled by 0.01 to get the min variance of the
+  /// chebyshev upper bound
+  pub vsm_bias: f32,
+  pub light_bleeding_reduction: f32,
+}
+
+impl Default for VSMConfig {
+  fn default() -> Self {
+    Self {
+      filter_size: 3.,
+      vsm_bias: 0.,
+      light_bleeding_reduction: 0.,
+    }
+  }
+}
+
+/// See [VSMConfig]
+#[repr(C)]
+#[shader_struct(std140)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct VSMConfigUniform {
+  pub filter_size: f32,
+  pub vsm_bias: f32,
+  pub light_bleeding_reduction: f32,
+}
+
+impl From<VSMConfig> for VSMConfigUniform {
+  fn from(config: VSMConfig) -> Self {
+    Self {
+      filter_size: config.filter_size,
+      vsm_bias: config.vsm_bias,
+      light_bleeding_reduction: config.light_bleeding_reduction,
+      ..Zeroable::zeroed()
+    }
+  }
+}
 
 /// the vsm moments are sampled with the linear filter so the moments are
 /// interpolated across texels, the clamp address mode keeps the sampling

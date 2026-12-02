@@ -1,0 +1,14 @@
+[package]
+authors = ["MikiAlex <miikiialexx@gmail.com>"]
+edition = "2024"
+name = "rendiation-lighting-shadow-sampling"
+version = "0.1.0"
+
+[dependencies]
+rendiation-algebra = { workspace = true }
+rendiation-shader-api = { workspace = true }
+rendiation-shader-library = { workspace = true }
+rendiation-webgpu = { workspace = true }
+
+[lints]
+workspace = true

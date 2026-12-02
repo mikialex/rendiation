@@ -3,10 +3,12 @@ use crate::*;
 mod fixed_size;
 mod grid;
 mod optimized;
+mod pcss;
 mod random_disc;
 pub use fixed_size::*;
 pub use grid::*;
 pub use optimized::*;
+pub use pcss::*;
 pub use random_disc::*;
 
 pub struct PCFComputer {

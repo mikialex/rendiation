@@ -7,6 +7,7 @@ pub mod octahedral;
 pub mod plane;
 pub mod sampling;
 pub mod sky;
+pub mod tonemap;
 pub mod z_order;
 
 mod high_precision_translation;

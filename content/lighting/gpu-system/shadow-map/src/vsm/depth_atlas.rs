@@ -1,36 +1,6 @@
 use super::*;
 use crate::*;
 
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct VSMConfig {
-  /// the blur kernel size in texels of the vsm pre-filter passes
-  pub filter_size: f32,
-  /// the variance bias, scaled by 0.01 to get the min variance of the
-  /// chebyshev upper bound
-  pub vsm_bias: f32,
-  pub light_bleeding_reduction: f32,
-}
-
-impl Default for VSMConfig {
-  fn default() -> Self {
-    Self {
-      filter_size: 3.,
-      vsm_bias: 0.,
-      light_bleeding_reduction: 0.,
-    }
-  }
-}
-
-/// See [VSMConfig]
-#[repr(C)]
-#[shader_struct(std140)]
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct VSMConfigUniform {
-  pub filter_size: f32,
-  pub vsm_bias: f32,
-  pub light_bleeding_reduction: f32,
-}
-
 #[derive(Clone)]
 pub struct VSMShadowMap {
   depth_map: Option<ShadowAtlas>,
@@ -55,16 +25,7 @@ impl VSMShadowMap {
     config: VSMConfig,
     gpu: &GPU,
   ) -> UniformBufferDataView<VSMConfigUniform> {
-    create_uniform(
-      VSMConfigUniform {
-        filter_size: config.filter_size,
-        vsm_bias: config.vsm_bias,
-        light_bleeding_reduction: config.light_bleeding_reduction,
-        ..Zeroable::zeroed()
-      },
-      &gpu.device,
-      "vsm-config",
-    )
+    create_uniform(VSMConfigUniform::from(config), &gpu.device, "vsm-config")
   }
 
   /// update the config, the uniform is recreated because the buffer content

@@ -48,6 +48,7 @@ members = [
   "content/lighting/transport",
   "content/lighting/punctual",
   "content/lighting/gpu-system/shadow-map",
+  "content/lighting/gpu-system/shadow-sampling",
   "content/lighting/gpu-system/lighting-system",
   "content/space",
   "shader/api",
@@ -204,6 +205,7 @@ rendiation-lighting-ibl = { path = "content/lighting/ibl" }
 rendiation-lighting-ltc = { path = "content/lighting/ltc" }
 rendiation-lighting-punctual = { path = "content/lighting/punctual" }
 rendiation-lighting-shadow-map = { path = "content/lighting/gpu-system/shadow-map" }
+rendiation-lighting-shadow-sampling = { path = "content/lighting/gpu-system/shadow-sampling" }
 rendiation-lighting-transport = { path = "content/lighting/transport" }
 rendiation-mesh-core = { path = "content/mesh/core" }
 rendiation-mesh-generator = { path = "content/mesh/generator" }

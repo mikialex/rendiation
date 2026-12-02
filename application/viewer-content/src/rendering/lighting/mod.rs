@@ -405,6 +405,7 @@ impl LightSystem {
           ui.selectable_value(&mut self.tonemap.ty, ToneMapType::Cineon, "Cineon");
           ui.selectable_value(&mut self.tonemap.ty, ToneMapType::Reinhard, "Reinhard");
           ui.selectable_value(&mut self.tonemap.ty, ToneMapType::ACESFilmic, "ACESFilmic");
+          ui.selectable_value(&mut self.tonemap.ty, ToneMapType::PBRNeutral, "PBRNeutral");
         });
 
       self.tonemap.mutate_exposure(|e| {

@@ -11,7 +11,7 @@ rendiation-shader-library = { workspace = true }
 rendiation-webgpu = { workspace = true }
 rendiation-lighting-transport = { workspace = true }
 rendiation-lighting-punctual = { workspace = true }
-rendiation-lighting-shadow-map = { workspace = true }
+rendiation-lighting-shadow-sampling = { workspace = true }
 
 
 [lints]
